@@ -1,4 +1,4 @@
-// Giocogonia 3.56 – funzionamento senza connessione.
+// Giocogonia 3.58 – funzionamento senza connessione.
 // - La pagina dell'app si chiede sempre prima alla rete (dopo un aggiornamento si vede subito la versione nuova);
 //   la copia salvata si usa solo senza connessione.
 // - Il dizionario si salva già all'installazione, in una cache separata, così i giochi di parole funzionano offline.
@@ -8,7 +8,9 @@
 // (igulla75.github.io), e le cache di un sito sono in comune: ognuna delle due app tocca solo le cache con il suo prefisso.
 // 3.55: contorno automatico in Unisci i puntini; nuova cache perché i telefoni scarichino la versione nuova.
 // 3.56: Unisci i puntini si gioca anche sullo schermo; nuova cache.
-const CACHE = 'giocogonia-v76';
+// 3.57: damiera della dama italiana con la casella scura in basso a destra; nuova cache.
+// 3.58: la dama si gioca sullo schermo (contro il computer o in due); scacchi anche in due; nuova cache.
+const CACHE = 'giocogonia-v78';
 const DIZ = 'giocogonia-diz-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 const DIZ_FILES = ['./dizionario/comuni.txt', './dizionario/rare.txt'];

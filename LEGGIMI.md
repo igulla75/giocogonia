@@ -4,14 +4,24 @@
 
 App web gratuita che accompagna il libro e il corso. Funziona su telefono, tablet e computer, si può installare come un'icona e lavora anche senza connessione. Nessun account, nessun dato inviato: tutto resta sul dispositivo (dalla 3.34 anche i caratteri sono dentro la pagina, senza richieste a servizi esterni).
 
-## Che cosa contiene questa cartella (versione 3.56)
-- `index.html` – l'app completa (versione 3.56, 28 novembre 2026)
-- `sw.js` – funzionamento senza connessione (cache giocogonia-v76; dizionario in una cache separata)
-- `VERIFICA-3.56.md` – il collaudo di questa versione (quelli delle versioni 3.52–3.55 sono negli zip delle prove)
+## Che cosa contiene questa cartella (versione 3.58)
+- `index.html` – l'app completa (versione 3.58, 29 novembre 2026)
+- `sw.js` – funzionamento senza connessione (cache giocogonia-v78; dizionario in una cache separata)
+- `VERIFICA-3.58.md` – il collaudo di questa versione (quelli delle versioni 3.52–3.57 sono negli zip delle prove)
 - `manifest.webmanifest`, `icon.svg` – installazione come app
 - `dizionario/` – parole italiane per i giochi di parole, con la licenza
 
 Nota del 24 novembre 2026: la 3.52 parte dalla copia della 3.51 pubblicata su claude.ai il 19 novembre. Il dizionario è identico a quella copia (impronte SHA-256 controllate); `index.html` è quella copia con le sole correzioni della 3.52, applicate dallo script `patch352.py` (nello zip delle prove). `sw.js` è stato riscritto seguendo le note di lavoro della 3.44–3.51, perché il file originale della 3.51 non è stato ritrovato. I sorgenti separati (src/, tools/, tests/) e i file VERIFICA-3.30…3.51 non sono stati ritrovati.
+
+## Versione 3.58 (29 novembre 2026)
+- **La dama si gioca sullo schermo.** In Gioca c’è la voce Dama, nella famiglia Logica e spazio: la dama italiana contro il computer, in cinque livelli (dal computer che sbaglia spesso a quello che vede 6 mosse in avanti), oppure in due sullo stesso schermo. Si tocca una pedina e i pallini mostrano dove può andare; nelle prese di più pezzi si tocca una casella dopo l’altra. Le regole sono quelle della Federazione Italiana Dama, comprese le quattro precedenze nella presa; le pedine che devono mangiare sono cerchiate. Patta (regola dell’app): stessa posizione per la terza volta, oppure 40 mosse per parte senza muovere pedine né mangiare.
+- In Crea, nella Dama da stampare, il pulsante «Gioca sullo schermo». Nuovo percorso «Gioca, impara, crea» per la dama: i giochi con un percorso sono ora 33.
+- **Scacchi in due sullo stesso schermo.** La presentazione degli scacchi lo diceva già, ma il gioco a due non c’era: ora si sceglie «Un’altra persona».
+- Verifica in `VERIFICA-3.58.md`.
+
+## Versione 3.57 (29 novembre 2026)
+- **Dama da stampare, 8×8:** la damiera usciva con la casella in basso a destra chiara. Per la dama italiana la Federazione Italiana Dama vuole la casella in basso a destra scura: ora è così, e il foglio delle regole lo dice nella prima regola. La damiera 10×10 della dama internazionale era già giusta e non cambia.
+- Verifica in `VERIFICA-3.57.md`.
 
 ## Versione 3.56 (28 novembre 2026)
 - **Unisci i puntini si gioca sullo schermo.** Si toccano i punti in ordine e la linea si disegna da sola; sopra il foglio è sempre scritto quale numero cercare (anche con il foglio ingrandito). Se si tocca il numero sbagliato l’app lo dice e non succede niente; dove c’è la stellina la linea riparte. Ci sono «Aiuto: una mossa», Annulla, «Mostra il disegno», la stampa; la partita lasciata a metà riprende. Alla fine compare il disegno completo e, accanto, l’immagine da cui è nato (l’opera d’esempio o la foto scelta sul dispositivo).
@@ -287,7 +297,7 @@ Sedici strumenti, uno per ogni gioco del corso. In ognuno: Controlla, Annulla e 
 
 ## Come pubblicarla su GitHub Pages
 Attenzione: se si rinomina il repository `attivamente`, GitHub **non** reindirizza il vecchio indirizzo della pagina, e i QR e i link già diffusi smetterebbero di funzionare. Per questo:
-1. **Crea un nuovo repository pubblico** chiamato `giocogonia` e carica tutti i file di questa cartella, compresa la cartella `dizionario` (index.html, sw.js, manifest.webmanifest, icon.svg, LEGGIMI.md, VERIFICA-3.56.md, dizionario/).
+1. **Crea un nuovo repository pubblico** chiamato `giocogonia` e carica tutti i file di questa cartella, compresa la cartella `dizionario` (index.html, sw.js, manifest.webmanifest, icon.svg, LEGGIMI.md, VERIFICA-3.58.md, dizionario/).
 2. In Settings → Pages scegli "Deploy from a branch", ramo `main`, cartella `/ (root)`, e salva. Dopo un paio di minuti l'app è online a `https://NOMEUTENTE.github.io/giocogonia/`.
 3. **Nel vecchio repository `attivamente`** cancella i file dell'app e carica solo i due file della cartella `vecchio-indirizzo` (index.html e sw.js). Chi apre il vecchio indirizzo, o un vecchio link di gioco, viene portato alla nuova app; le copie salvate della vecchia app vengono cancellate dai dispositivi, quelle di Giocogonia no.
 4. Crea il nuovo QR code dall'indirizzo `https://NOMEUTENTE.github.io/giocogonia/`.

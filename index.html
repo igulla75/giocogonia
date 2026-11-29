@@ -2288,7 +2288,7 @@ function renderHome(){
     });
     html += '</div></section>';
   });
-  html += '</div><p class="note">Le etichette (studi controllati, studi preliminari, per analogia) dicono che tipo di studi esiste oggi su ciascun tipo di gioco. Nessun gioco è una cura: può accompagnare, non sostituire, l’aiuto di un professionista. I tuoi lavori restano su questo dispositivo e non vengono inviati a nessuno. Il dizionario italiano viene dalle «Liste di parole italiane» di Francesco Napoletano (licenza MIT). Giocogonia versione 3.56.</p>';
+  html += '</div><p class="note">Le etichette (studi controllati, studi preliminari, per analogia) dicono che tipo di studi esiste oggi su ciascun tipo di gioco. Nessun gioco è una cura: può accompagnare, non sostituire, l’aiuto di un professionista. I tuoi lavori restano su questo dispositivo e non vengono inviati a nessuno. Il dizionario italiano viene dalle «Liste di parole italiane» di Francesco Napoletano (licenza MIT). Giocogonia versione 3.58.</p>';
   app.innerHTML = html;
 }
 
@@ -6183,9 +6183,10 @@ TOOLS.dama = {
     if(ex.libera) base=base.filter(function(r){ return !/obbligatori/.test(r); });
     if(ex.indietro && it) base=base.map(function(r){ return r.replace('Una pedina semplice non può mangiare all’indietro né mangiare una dama.','Una pedina semplice non può mangiare una dama.'); });
     return '<div class="damarules"><h3>Le regole'+(it?' della dama italiana':' della dama internazionale')+'</h3><ol>'+base.map(function(r){ return '<li>'+r+'</li>'; }).join('')+'</ol>'+(more.length?'<h3>Le nostre regole in più</h3><ul>'+more.map(function(x){ return '<li>'+x[2]+'</li>'; }).join('')+'</ul>':'')+'</div>'; },
-  BASE8:['Si gioca in due, ognuno con 12 pedine sulle caselle scure delle prime tre file. Inizia il bianco.','Le pedine si muovono di una casella in diagonale, solo in avanti.','Si mangia saltando un pezzo avversario vicino, in diagonale, se la casella dietro è libera; si può continuare a saltare.','Mangiare è obbligatorio; se ci sono più possibilità si sceglie quella che mangia più pezzi.','Una pedina che arriva in fondo diventa dama: si muove e mangia anche all’indietro, di una casella.','Una pedina semplice non può mangiare all’indietro né mangiare una dama.','Vince chi mangia tutti i pezzi dell’avversario o lo lascia senza mosse.'],
+  BASE8:['La damiera va messa con la casella in basso a destra scura. Si gioca in due, ognuno con 12 pedine sulle caselle scure delle prime tre file. Inizia il bianco.','Le pedine si muovono di una casella in diagonale, solo in avanti.','Si mangia saltando un pezzo avversario vicino, in diagonale, se la casella dietro è libera; si può continuare a saltare.','Mangiare è obbligatorio; se ci sono più possibilità si sceglie quella che mangia più pezzi.','Una pedina che arriva in fondo diventa dama: si muove e mangia anche all’indietro, di una casella.','Una pedina semplice non può mangiare all’indietro né mangiare una dama.','Vince chi mangia tutti i pezzi dell’avversario o lo lascia senza mosse.'],
   BASE10:['Si gioca in due, ognuno con 20 pedine sulle caselle scure delle prime quattro file. Inizia il bianco.','Le pedine si muovono di una casella in diagonale, in avanti; possono mangiare anche all’indietro.','Si mangia saltando un pezzo avversario, in diagonale, se la casella dietro è libera; si può continuare a saltare.','Mangiare è obbligatorio, e si sceglie la presa che mangia più pezzi.','Una pedina che arriva in fondo diventa dama: si muove in diagonale di quante caselle libere vuole.','Vince chi mangia tutti i pezzi dell’avversario o lo lascia senza mosse.'],
   side:function(ctx){ var d=ctx.d; return '<div class="panel"><h3>Scacchiera</h3>'+seg('s-size',[[8,'8×8'],[10,'10×10']],d.size)+'<h3>Stile</h3>'+seg('s-style',[['classico','Classico'],['contrasto','Contrasto forte'],['colori','Blu e giallo']],d.style)+'<p class="evidence">Blu e giallo si distinguono anche con le forme più comuni di daltonismo.</p></div>'+
+    '<div class="panel"><h3>Sullo schermo</h3><div class="row"><a class="btn primary" href="#p-dama-0">Gioca sullo schermo</a></div><p class="evidence">La dama italiana contro il computer, in cinque livelli (si scelgono in Gioca), oppure in due sullo stesso schermo.</p></div>'+
     '<div class="panel"><h3>Regole in più</h3><div id="dm-ex"></div><p class="evidence">Varianti conosciute, da combinare: finiscono sul foglio delle regole, stampato con le pedine.</p></div>'; },
   exBox:function(ctx){ var d=ctx.d, ex=d.ex||{}, el=$('dm-ex'); if(el) el.innerHTML=TOOLS.dama.EX.filter(function(x){ return !x[3] || x[3]===d.size; }).map(function(x){ return '<label class="check"><input type="checkbox" data-dx="'+x[0]+'"'+(ex[x[0]]?' checked':'')+'> '+x[1]+'</label>'; }).join(''); },
   bind:function(ctx){ var d=ctx.d; onSeg('s-size', function(v){ ctx.quiet(function(){ d.size=+v; }); TOOLS.dama.exBox(ctx); }); onSeg('s-style', function(v){ ctx.quiet(function(){ d.style=v; }); });
@@ -6193,7 +6194,9 @@ TOOLS.dama = {
   colors:function(st){ return st==='contrasto'?['#ffffff','#111111']: st==='colori'?['#ffe27a','#1f5fa8']:['#f2ead8','#8a6f4d']; },
   svg:function(d){ var n=d.size, cs=Math.round(720/n), W=n*cs, c=TOOLS.dama.colors(d.style), s='<svg class="main" viewBox="-14 -14 '+(W+28)+' '+(W+28)+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scacchiera">';
     s+='<rect x="-12" y="-12" width="'+(W+24)+'" height="'+(W+24)+'" fill="#1b2735"/>';
-    for(var r=0;r<n;r++) for(var k=0;k<n;k++) s+='<rect x="'+(k*cs)+'" y="'+(r*cs)+'" width="'+cs+'" height="'+cs+'" fill="'+c[(r+k)%2]+'"/>';
+    // 3.57: dama italiana 8×8 con la casella in basso a destra scura (regole FID); internazionale 10×10 con la casella in basso a sinistra scura
+    var sh=(n===8)?1:0;
+    for(var r=0;r<n;r++) for(var k=0;k<n;k++) s+='<rect x="'+(k*cs)+'" y="'+(r*cs)+'" width="'+cs+'" height="'+cs+'" fill="'+c[(r+k+sh)%2]+'"/>';
     return s+'</svg>'; },
   piece:function(dark, king, cx, cy, R){ var s='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="'+(dark?'#1b2735':'#ffffff')+'" stroke="#1b2735" stroke-width="3"/>';
     s+= dark ? '<circle cx="'+cx+'" cy="'+cy+'" r="'+(R*0.62)+'" fill="none" stroke="#ffffff" stroke-width="3"/>' : '<circle cx="'+cx+'" cy="'+cy+'" r="'+(R*0.62)+'" fill="none" stroke="#1b2735" stroke-width="3" stroke-dasharray="5 5"/>';
@@ -6206,6 +6209,135 @@ TOOLS.dama = {
     [true,false].forEach(function(dark,side){ for(var i=0;i<per+4;i++){ var x=10+gap/2+(i%cols)*gap, y=50+gap/2+(side*rows+Math.floor(i/cols))*gap; s+=TOOLS.dama.piece(dark, i>=per, x, y, R); } });
     return s+'</svg>'; }
 };
+
+/* ===================== DAMA ITALIANA: regole complete (Federazione Italiana Dama) e avversario a più livelli =====================
+   Damiera 8×8, indici 0..63 (riga 0 in alto). Caselle di gioco: le scure, con la casella in basso a destra scura: (r+c) pari.
+   Pezzi: 'w' pedina bianca, 'W' dama bianca, 'b' pedina nera, 'B' dama nera, '' vuota. Il bianco sta in basso e sale; comincia il bianco.
+   Regole: la pedina muove e mangia solo in avanti, e non mangia le dame; la dama muove e mangia di una casella in tutte le direzioni;
+   mangiare è obbligatorio, anche più pezzi di seguito; precedenze FID nell'ordine: 1) la presa che mangia più pezzi; 2) a parità,
+   deve mangiare la dama invece della pedina; 3) la dama sceglie la presa che mangia più dame; 4) a parità, quella in cui incontra
+   prima una dama. Una pedina che arriva sull'ultima riga diventa dama (sull'ultima riga non può più mangiare in avanti).
+   Patta (regola dell'app): la stessa posizione con lo stesso giocatore al tratto per la terza volta, oppure 40 mosse per parte
+   senza che nessuno muova una pedina o mangi. */
+var DamaCore=(function(){
+  var DIRS=[[-1,-1],[-1,1],[1,-1],[1,1]];
+  function rc(i){ return [Math.floor(i/8), i%8]; }
+  function idx(r,c){ return (r<0||r>7||c<0||c>7) ? -1 : r*8+c; }
+  function dark(i){ var p=rc(i); return (p[0]+p[1])%2===0; }
+  function white(p){ return p==='w'||p==='W'; }
+  function king(p){ return p==='W'||p==='B'; }
+  function colorOf(p){ return !p ? null : white(p) ? 'w' : 'b'; }
+  function start(){ var b=[]; for(var i=0;i<64;i++){ var r=Math.floor(i/8); b.push(!dark(i)?'':r<=2?'b':r>=5?'w':''); } return { b:b, turn:'w', cnt:0, seen:{} }; }
+  function key(s){ return s.b.map(function(p){ return p||'.'; }).join('')+s.turn; }
+  function fwd(p){ return white(p) ? -1 : 1; }
+  // tutte le sequenze di presa di un pezzo: { f, path:[caselle d'arrivo], caps:[caselle mangiate], kings:[indici delle catture che sono dame] }
+  function captures(s, f){ var b=s.b, p=b[f], me=colorOf(p), K=king(p), out=[];
+    function rec(at, path, caps, kingsAt){ var any=false;
+      DIRS.forEach(function(dd){ if(!K && dd[0]!==fwd(p)) return;
+        var a=rc(at), m=idx(a[0]+dd[0],a[1]+dd[1]), t=idx(a[0]+2*dd[0],a[1]+2*dd[1]); if(m<0||t<0) return;
+        var q=b[m]; if(!q || colorOf(q)===me || caps.indexOf(m)>=0) return;
+        if(!K && king(q)) return; // la pedina non mangia la dama
+        if(b[t] && t!==f) return; // la casella d'arrivo deve essere libera (quella di partenza è libera: il pezzo l'ha lasciata)
+        any=true; var c2=caps.concat([m]), k2=kingsAt.concat(king(q)?[c2.length-1]:[]), p2=path.concat([t]);
+        // la pedina che arriva sull'ultima riga si ferma: lì non può più mangiare in avanti
+        rec(t, p2, c2, k2); });
+      if(!any && caps.length) out.push({ f:f, path:path, caps:caps, kings:kingsAt, king:K }); }
+    rec(f, [], [], []); return out; }
+  function simple(s, f){ var b=s.b, p=b[f], out=[]; DIRS.forEach(function(dd){ if(!king(p) && dd[0]!==fwd(p)) return; var a=rc(f), t=idx(a[0]+dd[0],a[1]+dd[1]); if(t>=0 && !b[t]) out.push({ f:f, path:[t], caps:[], kings:[], king:king(p) }); }); return out; }
+  // confronto delle prese secondo le precedenze FID: >0 se a è preferibile a b
+  function better(a, b){ if(a.caps.length!==b.caps.length) return a.caps.length-b.caps.length;
+    if(a.king!==b.king) return a.king?1:-1;
+    if(a.king && b.king){ if(a.kings.length!==b.kings.length) return a.kings.length-b.kings.length;
+      var fa=a.kings.length?a.kings[0]:99, fb=b.kings.length?b.kings[0]:99; if(fa!==fb) return fb-fa; }
+    return 0; }
+  function legal(s){ var all=[], i, b=s.b;
+    for(i=0;i<64;i++) if(b[i] && colorOf(b[i])===s.turn) all=all.concat(captures(s,i));
+    if(all.length){ var best=all[0]; all.forEach(function(m){ if(better(m,best)>0) best=m; }); return all.filter(function(m){ return better(m,best)===0; }); }
+    for(i=0;i<64;i++) if(b[i] && colorOf(b[i])===s.turn) all=all.concat(simple(s,i));
+    return all; }
+  function make(s, m, fast){ var b=s.b.slice(), p=b[m.f], t=m.path[m.path.length-1]; b[m.f]=''; m.caps.forEach(function(c){ b[c]=''; });
+    var r=Math.floor(t/8); if(p==='w' && r===0) p='W'; if(p==='b' && r===7) p='B'; b[t]=p;
+    var reset = m.caps.length>0 || !king(s.b[m.f]);
+    var n={ b:b, turn:s.turn==='w'?'b':'w', cnt:reset?0:(s.cnt||0)+1, seen:{} }; if(fast) return n;
+    if(!reset){ Object.keys(s.seen||{}).forEach(function(k){ n.seen[k]=s.seen[k]; }); }
+    var k=key(n); n.seen[k]=(n.seen[k]||0)+1; return n; }
+  function status(s){ if(!legal(s).length) return s.turn==='w' ? 'vince-nero' : 'vince-bianco';
+    if((s.cnt||0)>=80) return 'patta'; if((s.seen||{})[key(s)]>=3) return 'patta'; return 'gioco'; }
+  function name(i){ var p=rc(i); return 'abcdefgh'[p[1]]+(8-p[0]); }
+  function notation(m){ return name(m.f)+(m.caps.length?'×':'-')+m.path.map(name).join(m.caps.length?'×':'-'); }
+  // valutazione dal punto di vista del bianco
+  function evaluate(s){ var v=0; for(var i=0;i<64;i++){ var p=s.b[i]; if(!p) continue; var r=Math.floor(i/8), c=i%8, x;
+      if(p==='w') x=100+(7-r)*4+((c>1&&c<6)?3:0)+(r===7?6:0); else if(p==='b') x=100+r*4+((c>1&&c<6)?3:0)+(r===0?6:0); else x=170+((r>1&&r<6&&c>1&&c<6)?6:0);
+      v+= white(p)?x:-x; } return v; }
+  function search(s, depth, alpha, beta, ctl){ ctl.n++; var L=legal(s), sign=s.turn==='w'?1:-1;
+    if(!L.length) return -100000-depth; if((s.cnt||0)>=80) return 0;
+    var forced = L[0].caps.length>0; // le prese obbligate non consumano profondità (si guarda fino alla fine dello scambio)
+    if(depth<=0 && !forced) return sign*evaluate(s);
+    if(depth<=-6 || ctl.n>ctl.max) return sign*evaluate(s);
+    var bestV=-1e9; for(var i=0;i<L.length;i++){ var v=-search(make(s,L[i],true), depth-1, -beta, -alpha, ctl); if(v>bestV) bestV=v; if(v>alpha) alpha=v; if(alpha>=beta) break; }
+    return bestV; }
+  function best(s, level, rnd){ var L=legal(s); if(!L.length) return null; rnd=rnd||Math.random; level=level||0;
+    var depth=[1,2,2,4,6][level], noise=[160,70,20,0,0][level], ctl={ n:0, max:[3000,8000,30000,150000,500000][level] };
+    var scored=L.map(function(m){ var v=-search(make(s,m,true), depth-1, -1e9, 1e9, ctl); return { m:m, v:v+(rnd()-0.5)*noise }; });
+    scored.sort(function(a,b){ return b.v-a.v; }); return scored[0].m; }
+  function fromStr(str, turn){ var b=[]; for(var i=0;i<64;i++){ var ch=str[i]; b.push(ch==='.'||!ch?'':ch); } var s={ b:b, turn:turn||'w', cnt:0, seen:{} }; s.seen[key(s)]=1; return s; }
+  function toStr(s){ return s.b.map(function(p){ return p||'.'; }).join(''); }
+  return { start:start, legal:legal, make:make, status:status, best:best, evaluate:evaluate, name:name, notation:notation, dark:dark, colorOf:colorOf, king:king, fromStr:fromStr, toStr:toStr, key:key, captures:captures };
+})();
+
+
+/* ---------- DAMA SULLO SCHERMO (3.58): contro il computer o in due, regole della dama italiana ---------- */
+(function(){
+  var DC=DamaCore, T=TOOLS.dama, CS=60, LIGHTC='#f2ead8', DARKC='#8a6f4d';
+  function st(d){ var b=[]; for(var i=0;i<64;i++){ var ch=d.bs[i]; b.push(ch==='.'?'':ch); } return { b:b, turn:d.turn, cnt:d.cnt||0, seen:d.seen||{} }; }
+  function put(d, s){ d.bs=DC.toStr(s); d.turn=s.turn; d.cnt=s.cnt; d.seen=s.seen; }
+  function rcOf(i){ return [Math.floor(i/8), i%8]; }
+  function board(s, d, moves){ var sel=d.sel, part=d.part||[], cand=[], next={}, caps={}, can={};
+    moves.forEach(function(m){ can[m.f]=1; });
+    if(sel!=null) cand=moves.filter(function(m){ if(m.f!==sel) return false; for(var k=0;k<part.length;k++) if(m.path[k]!==part[k]) return false; return true; });
+    cand.forEach(function(m){ if(m.path.length>part.length) next[m.path[part.length]]=1; for(var k=0;k<part.length;k++) if(m.caps[k]!=null) caps[m.caps[k]]=1; });
+    var mustCap = moves.length && moves[0].caps.length>0, last=d.last||[];
+    var h='<svg class="main dama" viewBox="-22 -2 '+(8*CS+24)+' '+(8*CS+24)+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Damiera" style="touch-action:manipulation;max-width:560px">';
+    for(var i=0;i<64;i++){ var p=rcOf(i), x=p[1]*CS, y=p[0]*CS, dk=DC.dark(i), isLast=last.indexOf(i)>=0;
+      h+='<rect data-sq="'+i+'" x="'+x+'" y="'+y+'" width="'+CS+'" height="'+CS+'" fill="'+(sel===i?'#f6d55c':isLast&&dk?'#a8884f':dk?DARKC:LIGHTC)+'"/>';
+      var q=s.b[i]; if(q){ h+='<g pointer-events="none">'+T.piece(!DC.colorOf(q)||DC.colorOf(q)==='b', DC.king(q), x+CS/2, y+CS/2, CS*0.38)+'</g>';
+        if(caps[i]) h+='<path d="M'+(x+14)+' '+(y+14)+'L'+(x+CS-14)+' '+(y+CS-14)+'M'+(x+CS-14)+' '+(y+14)+'L'+(x+14)+' '+(y+CS-14)+'" stroke="#c0392b" stroke-width="5" pointer-events="none"/>';
+        if(mustCap && can[i] && sel==null && !d.res) h+='<circle class="dm-must" cx="'+(x+CS/2)+'" cy="'+(y+CS/2)+'" r="'+(CS*0.45)+'" fill="none" stroke="#f6d55c" stroke-width="6" pointer-events="none"/>'; }
+      if(next[i]) h+='<circle cx="'+(x+CS/2)+'" cy="'+(y+CS/2)+'" r="'+(CS*0.16)+'" fill="rgba(31,95,168,.75)" pointer-events="none"/>'; }
+    for(var k=0;k<8;k++){ h+=txt(-11, k*CS+CS/2, String(8-k), 16, { anchor:'middle', base:'central', fill:'var(--graphite)' })+txt(k*CS+CS/2, 8*CS+12, 'abcdefgh'[k], 16, { anchor:'middle', base:'central', fill:'var(--graphite)' }); }
+    return h+'<rect x="0" y="0" width="'+(8*CS)+'" height="'+(8*CS)+'" fill="none" stroke="#1b2735" stroke-width="3" pointer-events="none"/></svg>'; }
+  function list(h){ var o=''; for(var i=0;i<h.length;i+=2) o+=(i/2+1)+'. '+h[i]+(h[i+1]?' '+h[i+1]:'')+'  '; return o; }
+  function result(d, s){ var x=DC.status(s); if(x==='gioco') return '';
+    if(d.duo) return x==='patta'?'patta':'fine'; return x==='vince-bianco'?'vinto':x==='vince-nero'?'perso':'patta'; }
+  T.play={ intro:'La dama italiana. Tu hai i bianchi, in basso: tocca una tua pedina, poi la casella dove andare. Puoi giocare contro il computer oppure in due, sullo stesso schermo.',
+    steps:['Tocca una tua pedina: i pallini mostrano dove può andare.','Se puoi mangiare devi farlo: le pedine che possono mangiare sono cerchiate di giallo. Nelle prese di più pezzi tocca una casella dopo l’altra.','Contro il computer, il nero risponde da solo. Annulla torna indietro di una mossa tua e una sua.','Vince chi mangia tutti i pezzi dell’avversario o lo lascia senza mosse.'],
+    prepare:function(d){ var s=DC.start(); s.seen[DC.key(s)]=1; put(d,s); d.hist=[]; d.sel=null; d.part=[]; d.last=null; d.res=''; d.duo=!!d.duo; },
+    side:function(ctx){ var d=ctx.d; return '<div class="panel"><h3>Avversario</h3>'+seg('dm-vs',[['pc','Il computer'],['duo','Un’altra persona']], d.duo?'duo':'pc')+'<div id="dm-stat" class="explain"></div><p class="evidence mono" id="dm-moves" style="letter-spacing:0"></p>'+
+      '<p class="evidence">Regole della dama italiana (Federazione Italiana Dama): mangiare è obbligatorio; si sceglie la presa che mangia più pezzi; a parità deve mangiare la dama; poi la presa con più dame; poi quella che incontra prima una dama. La pedina non mangia la dama. È patta se la stessa posizione torna per la terza volta, o dopo 40 mosse per parte senza muovere pedine né mangiare.</p></div>'; },
+    render:function(ctx){ var d=ctx.d, s=st(d), L=DC.legal(s); d.res=result(d,s);
+      ctx.work.innerHTML='<div class="board paper">'+board(s, d, d.res?[]:L)+'</div>';
+      var el=$('dm-stat'), x=DC.status(s), who=s.turn==='w'?'bianco':'nero', must=L.length&&L[0].caps.length;
+      if(el) el.textContent = d.res==='vinto'?'Hai vinto!': d.res==='perso'?'Ha vinto il computer.': d.res==='patta'?'Patta.': d.res==='fine'?('Ha vinto il '+(x==='vince-bianco'?'bianco':'nero')+'.'):
+        d.duo ? ('Tocca al '+who+'.'+(must?' Deve mangiare: le pedine che possono farlo sono cerchiate di giallo.':'')) : s.turn==='w' ? ('Tocca a te.'+(must?' Devi mangiare: le pedine che possono farlo sono cerchiate di giallo.':'')) : 'Il computer pensa…';
+      var mv=$('dm-moves'); if(mv) mv.textContent=list(d.hist||[]); },
+    bind:function(ctx){ var d=ctx.d;
+      function reply(){ setTimeout(function(){ if(!document.body.contains(ctx.work) || d.duo) return; var s=st(d); if(s.turn!=='b' || DC.status(s)!=='gioco') return; var m=DC.best(s, d.lv||0); if(!m) return;
+        ctx.quiet(function(){ d.hist.push(DC.notation(m)); put(d, DC.make(s,m)); d.last=[m.f, m.path[m.path.length-1]]; }); }, 80); }
+      onSeg('dm-vs', function(v){ ctx.change(function(){ d.duo=(v==='duo'); d.sel=null; d.part=[]; }); if(!d.duo) reply(); });
+      ctx.work.addEventListener('click', function(e){ var t=e.target.closest('[data-sq]'); if(!t || d.res) return; var i=+t.dataset.sq, s=st(d);
+        if(!d.duo && s.turn!=='w') return; var L=DC.legal(s), part=d.part||[];
+        if(d.sel!=null){ var cand=L.filter(function(m){ if(m.f!==d.sel) return false; for(var k=0;k<part.length;k++) if(m.path[k]!==part[k]) return false; return m.path[part.length]===i; });
+          if(cand.length){ var np=part.concat([i]), done=cand.filter(function(m){ return m.path.length===np.length; });
+            if(done.length){ var m=done[0]; d.sel=null; d.part=[]; ctx.change(function(){ d.hist.push(DC.notation(m)); put(d, DC.make(s,m)); d.sel=null; d.part=[]; d.last=[m.f, i]; }); reply(); return; }
+            ctx.quiet(function(){ d.part=np; }); return; } }
+        if(s.b[i] && DC.colorOf(s.b[i])===s.turn && L.some(function(m){ return m.f===i; })){ ctx.quiet(function(){ d.sel=i; d.part=[]; }); return; }
+        if(s.b[i] && DC.colorOf(s.b[i])===s.turn && L.length && L[0].caps.length){ toast('Devi mangiare: tocca una pedina cerchiata di giallo.'); }
+        ctx.quiet(function(){ d.sel=null; d.part=[]; }); });
+      if(!d.duo && st(d).turn==='b') reply(); },
+    check:function(ctx){ var d=ctx.d; return d.res==='vinto'?okMsg('Hai vinto!',''):d.res==='perso'?warnMsg('Ha vinto il computer.','Prova Annulla per tornare indietro, oppure un livello più basso.'):d.res==='patta'?infoMsg('Patta.',''):d.res==='fine'?infoMsg('Partita finita.',''):infoMsg('Partita in corso.','Mosse giocate: '+Math.ceil((d.hist||[]).length/2)+'.'); },
+    print:function(ctx){ var d=ctx.d, s=st(d); ctx.work.innerHTML='<div class="board paper">'+board(s, { sel:null, part:[], last:null }, [])+'<p class="evidence mono" style="letter-spacing:0">'+(list(d.hist||[])||'Posizione di partenza.')+'</p></div>'; },
+    solution:false };
+})();
 
 /* ===================== CARICAMENTO DEL DIZIONARIO ===================== */
 var Dict = { D:null, p:null, rp:null, rare:false,
@@ -7520,19 +7652,20 @@ function moveList(hist){ var h=''; for(var i=0;i<hist.length;i+=2) h+=(i/2+1)+'.
 TOOLS.scacchi={ id:'scacchi', title:'Scacchi', defTitle:'La mia partita', ev:'plausibile',
   intro:'Gli scacchi contro il computer (tutto sul tuo dispositivo) oppure a due, sullo stesso schermo. Il computer ha cinque livelli: al primo sbaglia spesso apposta, all’ultimo calcola diverse mosse in avanti. In Crea trovi anche il mini-corso e i problemi di matto da preparare e stampare.',
   steps:['Tocca un tuo pezzo: i pallini mostrano dove può andare.','Tocca la casella di arrivo. Arrocco, presa en passant e promozione funzionano come nelle regole.','Il computer risponde da solo. Annulla torna indietro di una mossa tua e una sua.'],
-  play:{ intro:'Tu hai i bianchi. Tocca un pezzo, poi la casella dove vuoi muoverlo.',
+  play:{ intro:'Tu hai i bianchi. Tocca un pezzo, poi la casella dove vuoi muoverlo. Puoi anche giocare in due sullo stesso schermo: scegli «Un’altra persona».',
     steps:['Tocca un tuo pezzo: i pallini mostrano le mosse possibili.','Tocca la casella di arrivo.','Il computer risponde. Annulla riporta indietro la tua ultima mossa e la sua.'],
     prepare:function(d){ d.fen=C.START; d.hist=[]; d.sel=null; d.last=null; d.res=''; },
-    side:function(){ return '<div class="panel"><div id="ch-stat" class="explain"></div><p class="evidence mono" id="ch-moves" style="letter-spacing:0"></p></div>'; },
+    side:function(ctx){ return '<div class="panel"><h3>Avversario</h3>'+seg('ch-vs',[['pc','Il computer'],['duo','Un’altra persona']], ctx.d.duo?'duo':'pc')+'<div id="ch-stat" class="explain"></div><p class="evidence mono" id="ch-moves" style="letter-spacing:0"></p></div>'; },
     render:function(ctx){ var d=ctx.d, s=C.fromFEN(d.fen), st=C.status(s); ctx.work.innerHTML='<div class="board paper">'+board(s.b,{ sel:d.sel, marks:d.sel!=null?targets(s,d.sel):null, last:d.last })+'</div>';
-      d.res = st==='matto' ? (s.turn==='b'?'vinto':'perso') : st==='stallo' ? 'patta' : (s.half>=100?'patta':'');
-      var el=$('ch-stat'); if(el) el.textContent = d.res==='vinto'?'Scacco matto: hai vinto!': d.res==='perso'?'Scacco matto: ha vinto il computer.': d.res==='patta'?'Patta.': st==='scacco'?(s.turn==='w'?'Sei sotto scacco!':'Scacco al re nero.'):(s.turn==='w'?'Tocca a te.':'Il computer pensa…');
+      d.res = d.duo ? (st==='matto' ? 'fine' : (st==='stallo' || s.half>=100) ? 'patta' : '') : st==='matto' ? (s.turn==='b'?'vinto':'perso') : st==='stallo' ? 'patta' : (s.half>=100?'patta':'');
+      var el=$('ch-stat'); if(el) el.textContent = d.res==='fine' ? ('Scacco matto: ha vinto il '+(s.turn==='b'?'bianco':'nero')+'.') : (d.duo && !d.res) ? ((st==='scacco'?'Scacco! ':'')+'Tocca al '+(s.turn==='w'?'bianco':'nero')+'.') : d.res==='vinto'?'Scacco matto: hai vinto!': d.res==='perso'?'Scacco matto: ha vinto il computer.': d.res==='patta'?'Patta.': st==='scacco'?(s.turn==='w'?'Sei sotto scacco!':'Scacco al re nero.'):(s.turn==='w'?'Tocca a te.':'Il computer pensa…');
       var mv=$('ch-moves'); if(mv) mv.textContent=moveList(d.hist); },
     bind:function(ctx){ var d=ctx.d;
-      function reply(){ setTimeout(function(){ if(!document.body.contains(ctx.work)) return; var s=C.fromFEN(d.fen); if(s.turn!=='b' || C.status(s)==='matto' || C.status(s)==='stallo') return; var m=C.best(s, d.lv||0); if(!m) return; ctx.quiet(function(){ d.hist.push(C.san(s,m)); d.fen=C.toFEN(C.make(s,m)); d.last=[m.f,m.t]; }); }, 60); }
-      tapMove(ctx, function(){ return C.fromFEN(d.fen); }, function(i){ ctx.quiet(function(){ d.sel=i; }); }, function(m){ var s=C.fromFEN(d.fen); if(s.turn!=='w') return; ctx.change(function(){ d.hist.push(C.san(s,m)); d.fen=C.toFEN(C.make(s,m)); d.sel=null; d.last=[m.f,m.t]; }); reply(); });
+      function reply(){ setTimeout(function(){ if(!document.body.contains(ctx.work) || d.duo) return; var s=C.fromFEN(d.fen); if(s.turn!=='b' || C.status(s)==='matto' || C.status(s)==='stallo') return; var m=C.best(s, d.lv||0); if(!m) return; ctx.quiet(function(){ d.hist.push(C.san(s,m)); d.fen=C.toFEN(C.make(s,m)); d.last=[m.f,m.t]; }); }, 60); }
+      onSeg('ch-vs', function(v){ ctx.change(function(){ d.duo=(v==='duo'); d.sel=null; }); if(!d.duo) reply(); });
+      tapMove(ctx, function(){ return C.fromFEN(d.fen); }, function(i){ ctx.quiet(function(){ d.sel=i; }); }, function(m){ var s=C.fromFEN(d.fen); if(!d.duo && s.turn!=='w') return; ctx.change(function(){ d.hist.push(C.san(s,m)); d.fen=C.toFEN(C.make(s,m)); d.sel=null; d.last=[m.f,m.t]; }); reply(); });
       if(C.fromFEN(d.fen).turn==='b') reply(); },
-    check:function(ctx){ var d=ctx.d; return d.res==='vinto'?okMsg('Hai vinto!',''):d.res==='perso'?warnMsg('Ha vinto il computer.','Prova Annulla per tornare indietro, oppure un livello più basso.'):d.res==='patta'?infoMsg('Patta.',''):infoMsg('Partita in corso.','Mosse giocate: '+Math.ceil(d.hist.length/2)+'.'); },
+    check:function(ctx){ var d=ctx.d; return d.res==='vinto'?okMsg('Hai vinto!',''):d.res==='perso'?warnMsg('Ha vinto il computer.','Prova Annulla per tornare indietro, oppure un livello più basso.'):d.res==='patta'?infoMsg('Patta.',''):d.res==='fine'?infoMsg('Partita finita: scacco matto.',''):infoMsg('Partita in corso.','Mosse giocate: '+Math.ceil(d.hist.length/2)+'.'); },
     solution:false }
 };
 /* ---------- PROBLEMI: MATTO IN 1, 2, 3 ---------- */
@@ -10381,6 +10514,7 @@ RULES.numbrix={ scopo:'Scrivere tutti i numeri da 1 all\u2019ultimo formando un 
 RULES.hexadoku={ scopo:'Riempire la griglia 16×16 con i simboli da 0 a 9 e da A a F.', regole:['Ogni simbolo compare una volta in ogni riga, in ogni colonna e in ogni riquadro 4×4.','Si gioca come il sudoku, solo più grande: le stesse tecniche funzionano.','Con la tastiera si possono scrivere anche le lettere A–F.'], passi:[], crea:['Premi Nuova griglia e scegli quanti simboli lasciare; tocca un simbolo per mostrarlo o nasconderlo.'] };
 RULES.linee={ scopo:'Disegnare con calma, seguendo cinque fasi, senza bisogno di saper disegnare.', regole:['1. Scrivi (o pensa) una frase da cui parti.','2. Traccia linee lente e curve che attraversano il foglio ed escono dai bordi.','3. Arrotonda gli incroci: gli angoli acuti diventano morbidi.','4. Colora le zone che ti piacciono, con un tocco.','5. Rinforza le linee e osserva il disegno finito.','Non c\u2019è un risultato giusto: conta il tempo che ti dedichi.'], passi:[], crea:['È già un\u2019attività di creazione: puoi stampare il disegno o un foglio con le sole linee da colorare a mano.'] };
 RULES.scacchi={ scopo:'Dare scacco matto al re avversario.', regole:['Si muove a turno; il bianco comincia.','Re: una casella in ogni direzione. Donna: in ogni direzione, quanto vuole. Torre: in orizzontale e verticale. Alfiere: in diagonale. Cavallo: a L, saltando. Pedone: avanti di uno (due alla prima mossa), cattura in diagonale.','Scacco: il re è attaccato e va difeso subito. Scacco matto: non c\u2019è difesa, la partita finisce. Stallo: chi muove non ha mosse ma non è sotto scacco: patta.','Mosse speciali: arrocco, presa en passant, promozione del pedone. Le spiega il mini-corso in Crea.'], passi:[], crea:['In Crea trovi il mini-corso con esercizi e lo strumento per comporre problemi di matto da stampare.'] };
+RULES.dama={ scopo:'Mangiare tutti i pezzi dell’avversario o lasciarlo senza mosse.', regole:['Si gioca sulle caselle scure; il bianco, in basso, comincia.','La pedina si muove di una casella in diagonale, solo in avanti. Arrivata in fondo diventa dama, che si muove di una casella anche all’indietro.','Si mangia saltando un pezzo avversario vicino, se la casella dietro è libera; se si può, si continua a saltare. Mangiare è obbligatorio.','Fra più prese: quella che mangia più pezzi; a parità deve mangiare la dama; poi quella con più dame; poi quella che incontra prima una dama. La pedina non mangia la dama.','Patta: la stessa posizione per la terza volta, oppure 40 mosse per parte senza muovere pedine né mangiare.'], passi:[], crea:['In Crea prepari la damiera da stampare, con le pedine da ritagliare e il foglio delle regole, per giocare al tavolo.'] };
 RULES.matto={ scopo:'Trovare lo scacco matto nel numero di mosse indicato.', regole:['Si muove il colore indicato sopra la scacchiera (la scacchiera è girata dalla sua parte).','Nel matto in 2 o in 3, dopo la tua mossa l\u2019avversario risponde nel modo migliore per lui; tu continui.','La prima mossa giusta è una sola. Se sbagli, puoi riprovare.','Consiglio: guarda prima le mosse che danno scacco, poi quelle che catturano, poi quelle che minacciano.'], passi:[], crea:['In Crea \u2192 Scacchi: problemi e posizioni metti i pezzi e l\u2019app trova il matto e controlla che la soluzione sia unica.'] };
 RULES.corso={ scopo:'Imparare le regole degli scacchi, una lezione alla volta.', regole:['Scegli una lezione dall\u2019elenco e leggi.','Negli esercizi tocca le caselle giuste sulla scacchiera.','Quando hai finito, gioca contro il computer in Gioca.'], passi:[], crea:[] };
 RULES.binario={ scopo:'Riempire la griglia con due simboli.', regole:['In ogni riga e in ogni colonna i due simboli sono in numero uguale (metà e metà).','Non ci possono essere tre simboli uguali di fila, né in orizzontale né in verticale.'],
@@ -11476,6 +11610,7 @@ var GEN = {
     make:function(L, seed){ var h=GridCore.Hex.generate(seed, L, L>=4?7000:L===3?6000:4000); return h ? { kind:'hex', n:16, sol:h.sol, giv:h.g.map(function(r){ return r.map(Boolean); }) } : null; }, solved:function(d){ return TOOLS.hexadoku.solved(d); } },
   scacchi:{ name:'Scacchi', desc:'Una partita contro il computer: tu hai i bianchi.', lv:['il computer sbaglia spesso','sbaglia ogni tanto','vede 2 mosse','vede 3 mosse','vede 4 mosse'],
     make:function(L, seed){ return { lv:L, seed:seed }; }, solved:function(d){ return d.res==='vinto'; } },
+  dama:{ name:'Dama', desc:'La dama italiana contro il computer, oppure in due sullo stesso schermo.', lv:['il computer sbaglia spesso','sbaglia ogni tanto','vede 2 mosse','vede 4 mosse','vede 6 mosse'], make:function(L, seed){ return { lv:L, seed:seed }; }, solved:function(d){ return d.res==='vinto'; } },
   matto:{ name:'Problemi di matto', desc:'Il bianco (o il nero) muove e dà scacco matto.', lv:['matto in 1, pochi pezzi','matto in 1','matto in 2','matto in 2, più difese','matto in 3'],
     make:function(L, seed){ var n=[1,1,2,2,3][L], p=Chess.problem(n, seed, { easy:L===0, black:L>=1, quiet:L===3, minReplies:L===3?6:0, maxMs:L===4?40000:20000 }); if(!p && L===3) p=Chess.problem(n, seed, { black:true, maxMs:15000 }); return p ? { fen:p.fen, sol:p.sol, n:p.n } : null; },
     solved:function(d){ return !!d.done; } },
@@ -11554,8 +11689,8 @@ function renderGiocaHub(){
   var html='<section class="toolhead"><h1>Gioca</h1><p class="row" style="justify-content:flex-end;margin:0"><button class="btn small" data-gfimport>Importa un gioco ricevuto</button></p><p>Partite create all’istante e verificate: nei rompicapi la soluzione è sempre una sola, nel Mahjong la partita si può sempre risolvere. '+(state.settings.simple?'Con il profilo che hai scelto vedi i livelli Principiante e Facile.':'Cinque livelli, dal Principiante all’Esperto.')+' Niente pubblicità, niente dati inviati.</p></section>'+
     '<section class="daily"><h2>I giochi del giorno</h2><p class="evidence">Ogni giorno una partita nuova per ogni gioco, di livello '+(state.settings.simple?'Principiante':'Medio')+'.'+(S._streak?' Giorni di fila con almeno un gioco del giorno: <b>'+S._streak+'</b>.':'')+'</p><div class="dailyrow">'+
     Object.keys(GEN).filter(function(g){ return !GEN[g].pick; }).map(function(g){ return '<a class="btn'+(dailyDone[g]?' on':'')+'" href="#p-'+g+'-'+(state.settings.simple?0:2)+'-d">'+(dailyDone[g]?'✓ ':'')+GEN[g].name+'</a>'; }).join('')+'</div></section><div class="gcards">';
-  var GROUPS=[['Numeri',['percnum','tombola','domino','sudoku','hexadoku','futoshiki','suguru','numbrix','kakuro','ponti']],['Parole',['incastro','crucipuzzle','cifrato']],['Logica e spazio',['scacchi','matto','logica','labgioca','tangioca','penta','crucipixel','mahjong']],['Memoria e attenzione',['memory','kim','lista','sequenze','corsi']],['Codici segreti',['cifrari','morse']],['Giochi di ruolo',['avventura']],['Arte e colori',['colora','copia','puntini']]], placed={};
-  if(state.settings.simple) GROUPS=[['Per cominciare',['percnum','tombola','domino','colora','memory','kim','lista','sequenze','sudoku','labgioca','crucipuzzle']],['Altri giochi',['corsi','morse','cifrari','avventura','copia','tangioca','logica','incastro','futoshiki','suguru','numbrix','crucipixel','ponti','kakuro','cifrato','mahjong','penta','scacchi','matto','hexadoku']]];
+  var GROUPS=[['Numeri',['percnum','tombola','domino','sudoku','hexadoku','futoshiki','suguru','numbrix','kakuro','ponti']],['Parole',['incastro','crucipuzzle','cifrato']],['Logica e spazio',['scacchi','dama','matto','logica','labgioca','tangioca','penta','crucipixel','mahjong']],['Memoria e attenzione',['memory','kim','lista','sequenze','corsi']],['Codici segreti',['cifrari','morse']],['Giochi di ruolo',['avventura']],['Arte e colori',['colora','copia','puntini']]], placed={};
+  if(state.settings.simple) GROUPS=[['Per cominciare',['percnum','tombola','domino','colora','memory','kim','lista','sequenze','sudoku','labgioca','crucipuzzle']],['Altri giochi',['corsi','morse','cifrari','avventura','copia','tangioca','logica','incastro','futoshiki','suguru','numbrix','crucipixel','ponti','kakuro','cifrato','mahjong','penta','scacchi','dama','matto','hexadoku']]];
   GROUPS.forEach(function(gr){ gr[1].forEach(function(g){ placed[g]=1; }); }); var rest=Object.keys(GEN).filter(function(g){ return !placed[g]; }); if(rest.length) GROUPS.push(['Altri',rest]);
   html+='</div>'; GROUPS.forEach(function(gr){ html+='<h2 class="ggroup">'+gr[0]+'</h2><div class="gcards">'; gr[1].filter(function(g){ return GEN[g]; }).forEach(function(g){ var G=GEN[g];
     html+='<section class="gcard"><div class="row" style="justify-content:space-between">'+(ICO[g]||'')+'<button class="btn small rulesbtn" data-r="'+g+'">? Regole</button></div><h3>'+G.name+'</h3><p class="evidence">'+G.desc+'</p><div class="lvls">'+
@@ -11786,6 +11921,14 @@ puntini:{ cosa:'Il mio unisci i puntini', perche:'Un disegno nascosto che compar
     { t:'Numeri che si leggono', p:['Ogni numero va scritto fuori dalla linea, dalla parte esterna, così non copre il disegno. Con molti punti i numeri diventano piccoli: oltre i 300 punti il foglio va stampato nitido, meglio su un foglio grande, oppure si gioca sullo schermo ingrandendo.','Quando una parte è finita e la successiva comincia altrove, il primo numero della nuova parte ha la stellina: lì si alza la matita. Una parte chiusa (un occhio, una finestra) si chiude da sola tornando al suo primo numero.'] },
     { t:'Da un’immagine o da un’opera d’arte', p:['Con «Ricava il contorno dall’immagine» l’app cerca le linee di un disegno o i contorni delle sagome. Vengono meglio i disegni e le incisioni con un soggetto solo, contorni netti e fondo chiaro: un animale, un fiore, un oggetto. Nei dipinti pieni di sfumature anche le ombre diventano linee.','Il livello decide quanti puntini: da una trentina a 500. Un’immagine semplice può averne meno, perché dove la linea è dritta ne bastano pochi.','Le opere antiche dei musei segnate «Open Access» o «Public domain» si possono usare liberamente. Prima di mettere il disegno in un libretto, venduto o anche regalato, leggi nella guida la parte sui diritti delle immagini.'] } ],
   guida:['La figura della partita è già nella parte Crea, con i suoi puntini.','Puoi spostare o togliere punti, cambiarne il numero, oppure rifare la figura da un’altra immagine.','<b>Controlla</b> segnala i numeri troppo vicini.','Con «Gioca sullo schermo» la provi subito; con «Crea il link da giocare» la mandi a qualcuno.'] },
+dama:{ cosa:'La mia dama da stampare', perche:'Il gioco da tavolo più diffuso in Italia: poche regole, partite profonde.', controllo:'damiera girata nel verso giusto e regole sul foglio',
+  strategie:['Prima di muovere guarda se l’avversario può mangiare dopo la tua mossa: la presa è obbligatoria anche per lui.','Tieni le pedine unite, una dietro l’altra: una pedina sola si mangia facilmente.','Porta presto una pedina a dama: la dama si muove anche all’indietro e la pedina non può mangiarla.'],
+  lezioni:[
+    { t:'Che cosa si crea con la dama', p:['Con la dama non si inventano partite: si prepara il materiale per giocare al tavolo, una damiera chiara, pedine che si distinguono anche senza vedere i colori e un foglio con le regole.'] },
+    { t:'La damiera nel verso giusto', p:['Nella dama italiana la damiera si mette con la casella in basso a destra scura (Federazione Italiana Dama). Si gioca solo sulle 32 caselle scure.'] },
+    { t:'Regole chiare prima di cominciare', p:['Molte liti a dama nascono da regole diverse: la presa è obbligatoria? La pedina mangia indietro? Scrivetele prima, sul foglio. Le varianti conosciute (dama volante, a perdere) vanno dichiarate.'] },
+    { t:'Per chi vede poco', p:['Contrasto forte, pedine con un bordo diverso per i due colori, la corona sulle dame: così il gioco funziona anche con la vista stanca o con il daltonismo.'] } ],
+  guida:['Scegli la damiera: 8×8 per la dama italiana, 10×10 per l’internazionale.','Scegli lo stile: classico, contrasto forte, blu e giallo.','Aggiungi, se vuoi, le regole in più. Stampa su cartoncino: le pedine e le regole escono su un foglio a parte.'] },
 crucipixel:{ cosa:'Il mio crucipixel', perche:'Un disegno nascosto da ritrovare con i numeri ai margini.', controllo:'disegno ricostruibile solo ragionando',
   strategie:['I numeri dicono quanti gruppi di caselle colorate ci sono in una riga, e in che ordine.','Se in una riga di 10 c’è un 8, le 6 caselle centrali sono sicuramente colorate.','Segna con un puntino le caselle sicuramente bianche: aiutano quanto quelle colorate.'],
   lezioni:[
@@ -11905,7 +12048,7 @@ corsi:{ cosa:'Il mio percorso tra i blocchi', perche:'Ricordare un percorso tra 
 window.CORSI=CORSI;
 
 /* ===================== IL PERCORSO DI OGNI GIOCO: GIOCA → IMPARA → COME SI COSTRUISCE → CREA =====================
-   Per ognuno dei 32 giochi una pagina (#impara-<gioco>) che accompagna dal giocare al creare. La creazione non parte
+   Per ognuno dei 33 giochi una pagina (#impara-<gioco>) che accompagna dal giocare al creare. La creazione non parte
    da un foglio bianco: parte da una STRUTTURA già pronta (la partita appena giocata, oppure una partita nuova del
    livello scelto) che si apre nello strumento di Crea e si modifica passo per passo. I testi dei piccoli corsi sono
    in percorso-corsi.js (CORSI). */
@@ -11939,7 +12082,8 @@ var Percorso=(function(){
     matto:{ tool:'scacchi', conv:function(d){ var x=clone(TOOLS.scacchi.init()); x.fen=d.fen; return x; } },
     puntini:{ tool:'puntini', conv:function(d){ var x=clone(TOOLS.puntini.init()), P=d.pts.map(function(p){ return [p[0],p[1]]; });
       x.fig=ptFig(d); x.pts=P; x.breaks=(d.breaks||[]).slice(); x.closes=(d.closes||[]).slice(); x.n=P.length; x.vtx=true; x.big=!!d.big; x.phase='punti'; x.photo=null; return x; } },
-    scacchi:{ tool:'scacchi', conv:null }
+    scacchi:{ tool:'scacchi', conv:null },
+    dama:{ tool:'dama', conv:null, stampa:true }
   };
   // le parti del foglio di puntini come tratti della figura (le parti chiuse tornano al primo punto)
   function ptFig(d){ var n=d.pts.length, st=[0].concat(d.breaks||[]), out=[]; for(var k=0;k<st.length;k++){ var a=st[k], b=k+1<st.length?st[k+1]:n, s=d.pts.slice(a,b).map(function(p){ return [p[0],p[1]]; }); if((d.closes||[]).indexOf(a)>=0 && s.length>2) s.push(s[0].slice()); if(s.length>1) out.push(s); } return out; }
@@ -11980,11 +12124,12 @@ var Percorso=(function(){
       C.lezioni.map(function(L,i){ return '<li class="lezione"><div class="rdhead"><h3><span>Lezione '+(i+1)+'</span> '+L.t+'</h3><button class="btn small rd" data-read aria-label="Leggi ad alta voce questa parte">🔊 Leggi</button></div>'+fig(L.f)+L.p.map(function(x){ return '<p>'+x+'</p>'; }).join('')+'</li>'; }).join('')+'</ol></section>';
     // 4. crea
     var lp=last[g];
-    h+='<section class="pstep" id="ps-crea"><h2><b>4</b> Crea il tuo</h2><p>'+(M.conv?'Non si parte da un foglio bianco: si parte da una <b>struttura pronta</b> e la si trasforma.':'Si compone una posizione sulla scacchiera.')+' L’app controlla ogni passo'+(C.controllo?' ('+C.controllo+')':'')+'.</p>'+
-      (lp?'<div class="panel"><h3>Parti dalla partita che hai appena giocato</h3><p class="evidence">'+G.name+', livello '+G_LEVELS[lp.L]+'.</p><button class="btn primary" data-last>Apri in Crea</button></div>':'')+
+    h+='<section class="pstep" id="ps-crea"><h2><b>4</b> Crea il tuo</h2><p>'+(M.conv?'Non si parte da un foglio bianco: si parte da una <b>struttura pronta</b> e la si trasforma.':(M.stampa?'Si prepara la damiera da stampare, per giocare al tavolo.':'Si compone una posizione sulla scacchiera.'))+' L’app controlla ogni passo'+(C.controllo?' ('+C.controllo+')':'')+'.</p>'+
+      (lp&&M.conv?'<div class="panel"><h3>Parti dalla partita che hai appena giocato</h3><p class="evidence">'+G.name+', livello '+G_LEVELS[lp.L]+'.</p><button class="btn primary" data-last>Apri in Crea</button></div>':'')+
       (M.conv?'<div class="panel"><h3>'+(lp?'Oppure parti da una partita nuova':'Parti da una partita nuova')+'</h3><p class="evidence">'+(G.pick?'Si apre lo strumento: lì scegli l’immagine (un’opera, una tua foto o quella d’esempio) e l’app prepara la struttura.':'Scegli il livello: l’app prepara la struttura e la apre in Crea, pronta da modificare.')+'</p><div class="lvls">'+
         G_LEVELS.map(function(l,i){ return '<button class="btn lv" data-fresh="'+i+'"><b>'+l+'</b><small>'+G.lv[i]+'</small></button>'; }).join('')+'</div></div>':'')+
-      (!M.conv?'<div class="panel"><h3>Parti da una scacchiera nuova</h3><p class="evidence">Con gli scacchi non si trasforma una partita: si compone una <b>posizione</b>. Lo strumento si apre con una scacchiera da preparare (posizione iniziale o solo i due re). Se vuoi partire da un problema già pronto, usa il percorso dei <a href="#impara-matto">Problemi di matto</a>.</p><button class="btn primary" data-empty2>Apri la scacchiera</button></div>':'')+
+      (M.stampa?'<div class="panel"><h3>Prepara la tua dama</h3><p class="evidence">Con la dama non si trasforma una partita: si prepara la damiera da stampare, con lo stile che si legge meglio, le pedine da ritagliare e il foglio delle regole, anche con le varianti che preferite.</p><button class="btn primary" data-empty2>Apri la damiera</button></div>':'')+
+      (!M.conv&&!M.stampa?'<div class="panel"><h3>Parti da una scacchiera nuova</h3><p class="evidence">Con gli scacchi non si trasforma una partita: si compone una <b>posizione</b>. Lo strumento si apre con una scacchiera da preparare (posizione iniziale o solo i due re). Se vuoi partire da un problema già pronto, usa il percorso dei <a href="#impara-matto">Problemi di matto</a>.</p><button class="btn primary" data-empty2>Apri la scacchiera</button></div>':'')+
       (C.guida&&C.guida.length?'<div class="panel"><h3>Che cosa farai in Crea</h3><ol class="rlist">'+C.guida.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ol></div>':'')+
       (!M.conv?'':'<p class="evidence">Te la senti di partire da zero? <a href="#'+M.tool+'" data-empty>Apri lo strumento vuoto</a>.</p>')+'</section>';
     app.innerHTML=h;
@@ -12003,10 +12148,10 @@ var Percorso=(function(){
       '<a class="btn small" href="#impara-'+g+'">'+(gd?'← Torna al percorso':'Gioca e impara a crearlo →')+'</a></div>'; }
   function attach(tool){ var html=panel(tool); if(!html) return; var side=document.querySelector('#app .side'); if(!side || side.querySelector('.pguide')) return; side.insertAdjacentHTML('afterbegin', html); }
 
-  // la home: il percorso in tre tempi e i 32 giochi
-  var GROUPS=[['Numeri',['percnum','tombola','domino','sudoku','hexadoku','futoshiki','suguru','numbrix','kakuro','ponti']],['Parole',['incastro','crucipuzzle','cifrato']],['Logica e spazio',['scacchi','matto','logica','labgioca','tangioca','penta','crucipixel','mahjong']],['Memoria e attenzione',['memory','kim','lista','sequenze','corsi']],['Codici segreti',['cifrari','morse']],['Giochi di ruolo',['avventura']],['Arte e colori',['colora','copia','puntini']]];
+  // la home: il percorso in tre tempi e i 33 giochi
+  var GROUPS=[['Numeri',['percnum','tombola','domino','sudoku','hexadoku','futoshiki','suguru','numbrix','kakuro','ponti']],['Parole',['incastro','crucipuzzle','cifrato']],['Logica e spazio',['scacchi','dama','matto','logica','labgioca','tangioca','penta','crucipixel','mahjong']],['Memoria e attenzione',['memory','kim','lista','sequenze','corsi']],['Codici segreti',['cifrari','morse']],['Giochi di ruolo',['avventura']],['Arte e colori',['colora','copia','puntini']]];
   function home(){ var h='<section class="hero"><span class="label">Il laboratorio dei giochi da creare</span><h1>Gioca, impara, <span>crea</span>.</h1>'+
-      '<p>Per ognuno dei 32 giochi c’è un percorso: prima lo giochi, poi impari le regole e come si costruisce, infine crei il tuo partendo da una struttura pronta. L’app controlla, suggerisce e prepara la stampa. Ogni passo si annulla.</p>'+
+      '<p>Per ognuno dei 33 giochi c’è un percorso: prima lo giochi, poi impari le regole e come si costruisce, infine crei il tuo partendo da una struttura pronta. L’app controlla, suggerisce e prepara la stampa. Ogni passo si annulla.</p>'+
       '<ol class="tritempi"><li><b>Gioca</b><span>ogni partita è generata al momento, in cinque livelli</span></li><li><b>Impara</b><span>regole, esempi e un piccolo corso su come si costruisce</span></li><li><b>Crea</b><span>parti da una struttura e trasformala: poi stampa, condividi o fanne un libretto</span></li></ol>'+
       '<div class="row"><a class="btn primary" href="#gioca">Gioca subito</a><a class="btn" href="#crea">Tutti gli strumenti per creare</a><a class="btn" href="#guida">Come si usa</a></div></section>';
     GROUPS.forEach(function(gr){ h+='<h2 class="ggroup">'+gr[0]+'</h2><div class="pcards">'+gr[1].filter(function(g){ return GEN[g]; }).map(function(g){ var G=GEN[g];
@@ -12015,7 +12160,7 @@ var Percorso=(function(){
     h+='<section class="panel"><h2>Enigmi celebri</h2><p>I sette ponti di Königsberg, le tre porte, il sudoku con 17 indizi, il messaggio di Zodiac: rompicapi famosi <b>risolti e spiegati</b>, e problemi <b>ancora aperti</b> che forse qualcuno risolverà.</p><a class="btn" href="#enigmi">Scopri gli enigmi celebri</a></section>';
     h+='<section class="panel"><h2>Sfide per chi vuole di più</h2><p>Problemi aperti di costruzione: togli più indizi che puoi da un sudoku, un binario o un Futoshiki, lasciando una sola soluzione. L’app controlla a ogni mossa e tiene il tuo record. Per il sudoku 9×9 il minimo è 17: arrivarci è un’impresa.</p><a class="btn" href="#sfide">Prova le sfide</a></section>';
     h+='<section class="panel"><h2>Altri strumenti per creare</h2><p>Mandala, disegni da colorare, trova le differenze, cruciverba con le tue definizioni, rebus, giochi di squadra e <b>Crea un libretto</b> per stampare e regalare una raccolta di giochi: li trovi in <a href="#crea">Crea</a>.</p></section>'+
-      '<p class="note">Nessun gioco è una cura: può accompagnare, non sostituire, l’aiuto di un professionista. I tuoi lavori restano su questo dispositivo e non vengono inviati a nessuno. Il dizionario italiano viene dalle «Liste di parole italiane» di Francesco Napoletano (licenza MIT). Giocogonia versione 3.56.</p>';
+      '<p class="note">Nessun gioco è una cura: può accompagnare, non sostituire, l’aiuto di un professionista. I tuoi lavori restano su questo dispositivo e non vengono inviati a nessuno. Il dizionario italiano viene dalle «Liste di parole italiane» di Francesco Napoletano (licenza MIT). Giocogonia versione 3.58.</p>';
     app.innerHTML=h; }
 
   // un solo riquadro che spiega tutti i modi di portare fuori un gioco, sopra i pulsanti Condividi e Stampa
@@ -12447,9 +12592,11 @@ TOOLS.copia.ok=function(d){ var n=d.n; if(typeof n!=='number' || n%1 || n<2 || n
 try{ [['puntini',['fig','pts','breaks']],['penta',['region']]].forEach(function(x){ var F=LIMITI_DATI[x[0]] && LIMITI_DATI[x[0]].__forma; if(!F) return;
   ['crea','link','gioca'].forEach(function(k){ if(F[k] && F[k].p) x[1].forEach(function(f){ if(F[k].p[f]) F[k].p[f].l=0; }); }); }); }catch(e){}
 try{ var LP=LIMITI_DATI.puntini; if(LP){ if(LP.n) LP.n.max=500; if(LP.breaks) LP.breaks.max=499; if(LP.closes) LP.closes.max=499; } }catch(e){}
+// 3.58: partite di dama ricevute (come gli scacchi: livello e seme)
+if(LIMITI_DATI.dama && LIMITI_DATI.dama.__forma){ LIMITI_DATI.dama.__forma.gioca={ n:10, p:{ lv:{ t:['number'], c:10 }, seed:{ t:['number'], c:10 } } }; LIMITI_DATI.dama.__dom.gioca=400; }
 // 3.56: forma dei fogli da giocare ricevuti con un link (punti, parti, numero dei punti, numeri grandi)
 if(LIMITI_DATI.puntini && LIMITI_DATI.puntini.__forma) LIMITI_DATI.puntini.__forma.link=LIMITI_DATI.puntini.__forma.gioca={ n:10, p:{ pts:{ t:['array'], c:10, l:3 }, 'pts[]':{ t:['array'], c:10, l:2 }, 'pts[][]':{ t:['number'], c:10 }, breaks:{ t:['array'], c:10, l:0 }, 'breaks[]':{ t:['number'], c:5 }, closes:{ t:['array'], c:10, l:0 }, 'closes[]':{ t:['number'], c:5 }, n:{ t:['number'], c:10 }, big:{ t:['boolean'], c:10 }, cur:{ t:['number'], c:5 }, src:{ t:['string'], c:5 }, title:{ t:['string'], c:5 }, dedica:{ t:['string'], c:5 } } }; /* 3.55: Unisci i puntini fino a 500 punti */ /* Accesso per le verifiche automatiche (anche indipendenti): espone i generatori e i motori, senza cambiare nulla nell'app */
-window.AM={ GEN:GEN, TOOLS:TOOLS, G_LEVELS:G_LEVELS, WG:WG, Dict:Dict, cores:{ SudokuX:SudokuX, GridCore:GridCore, KakuroCore:KakuroCore, HashiCore:HashiCore, LogicCore:LogicCore, MahjongCore:MahjongCore, NonoCore:NonoCore, FillCore:FillCore, IncastroCore:IncastroCore, CodeCore:CodeCore, Chess:Chess, PentaCore:PentaCore, Tangram2:Tangram2 } };
+window.AM={ GEN:GEN, TOOLS:TOOLS, G_LEVELS:G_LEVELS, WG:WG, Dict:Dict, cores:{ SudokuX:SudokuX, GridCore:GridCore, KakuroCore:KakuroCore, HashiCore:HashiCore, LogicCore:LogicCore, MahjongCore:MahjongCore, NonoCore:NonoCore, FillCore:FillCore, IncastroCore:IncastroCore, CodeCore:CodeCore, Chess:Chess, DamaCore:DamaCore, PentaCore:PentaCore, Tangram2:Tangram2 } };
 try{ AM.Share=Share; AM.GameFile=GameFile; AM.Ricevuti=Ricevuti; AM.cores.ColoraCore=ColoraCore; AM.LIMITI=LIMITI_DATI; }catch(e){}
 try{ Object.defineProperty(window.AM, 'state', { get:function(){ return state; } }); }catch(e){}
 
@@ -12460,7 +12607,7 @@ function renderGuide(){
   var html='<section class="toolhead"><h1>Come si usa</h1><p>Tutto quello che serve per creare, stampare e regalare i giochi. Si legge in dieci minuti; puoi anche saltare direttamente alla parte che ti interessa.</p></section><div class="guide"><nav class="gtoc" aria-label="Indice"><ol>'+toc.map(function(x){ return '<li><a href="#guida" data-g="'+x[0]+'">'+x[1]+'</a></li>'; }).join('')+'</ol></nav><div class="gbody">'+
   sec('cose','Che cos’è Giocogonia','<p>Il nome unisce <i>gioco</i> e <i>-gonia</i>, dal greco, che vuol dire «nascita, origine», come in <i>cosmogonia</i>: è il posto dove nascono i giochi.</p><p>È un laboratorio per <b>giocare, imparare e creare</b> giochi. Si comincia giocando; poi si impara come è costruito il gioco; infine si crea il proprio. I giochi sono: labirinti, mandala, cruciverba, sudoku, Mahjong e molti altri. Non è un’app che fa giocare al posto tuo: sei tu a disegnare, scegliere le parole, costruire lo schema. L’app fa il lavoro noioso e rigoroso: controlla che il gioco rispetti le regole e, nei rompicapi che lo richiedono, che la soluzione sia una sola; prepara la stampa e la soluzione.</p><p>Funziona su telefono, tablet e computer, gratis, senza account e senza pubblicità.</p>')+
   sec('gioca','Giocare','<p>Nella pagina <a href="#gioca">Gioca</a> trovi partite create all\u2019istante e verificate (nei rompicapi la soluzione è una sola), in cinque livelli: Principiante, Facile, Medio, Difficile, Esperto. Ogni giorno c\u2019è anche il gioco del giorno, uguale per tutti. Ci sono rompicapi di numeri (sudoku, Hexadoku, Futoshiki, Suguru, Numbrix, Kakuro, Ponti), di parole (parole a incastro, crucipuzzle, crittografato), di logica e di spazio (enigma logico, labirinto, tangram, pentamini, crucipixel), tre giochi di memoria (Che cosa manca?, Sequenze, Blocchi di Corsi) e il Mahjong, che all\u2019Esperto usa il doppio mazzo da 288 tessere. Quasi tutti si possono anche creare: in Crea trovi lo stesso gioco con gli strumenti per progettarlo, verificarlo e stamparlo. Le statistiche (partite vinte, tempo migliore) restano solo sul tuo dispositivo. In ogni gioco il pulsante <b>? Come si gioca</b> spiega le regole e, in quasi tutti i giochi, mostra un esempio risolto passo passo.</p>')+
-  sec('percorso','Gioca, impara, crea','<p>Per ognuno dei 32 giochi c’è un <b>percorso</b> in quattro tappe (lo apri dalla pagina <a href="#home">Inizia</a> o dal link «Impara a crearlo» in Gioca):</p><ol class="gsteps"><li><b>Gioca</b>: ogni partita viene creata al momento, dal Principiante all’Esperto.</li><li><b>Impara le regole</b>: lo scopo, le regole, un esempio completo passo passo, un esercizio per provare (tre risposte, una giusta, con la spiegazione) e come si ragiona. Esempio ed esercizio ci sono per ogni gioco, anche in Crea, dal pulsante «? Come si gioca».</li><li><b>Come si costruisce</b>: un piccolo corso su che cosa rende buono quel gioco e come lo prepara chi lo inventa.</li><li><b>Crea il tuo</b>: non parti da un foglio bianco (tranne negli scacchi, dove prepari tu una posizione nuova su una scacchiera vuota). L’app apre in Crea una <b>struttura pronta</b> (la partita che hai appena giocato, oppure una nuova del livello che scegli) e tu la trasformi; l’app controlla ogni passo.</li></ol><p>Anche durante una partita trovi il pulsante <b>Crealo tu</b>.</p>')+
+  sec('percorso','Gioca, impara, crea','<p>Per ognuno dei 33 giochi c’è un <b>percorso</b> in quattro tappe (lo apri dalla pagina <a href="#home">Inizia</a> o dal link «Impara a crearlo» in Gioca):</p><ol class="gsteps"><li><b>Gioca</b>: ogni partita viene creata al momento, dal Principiante all’Esperto.</li><li><b>Impara le regole</b>: lo scopo, le regole, un esempio completo passo passo, un esercizio per provare (tre risposte, una giusta, con la spiegazione) e come si ragiona. Esempio ed esercizio ci sono per ogni gioco, anche in Crea, dal pulsante «? Come si gioca».</li><li><b>Come si costruisce</b>: un piccolo corso su che cosa rende buono quel gioco e come lo prepara chi lo inventa.</li><li><b>Crea il tuo</b>: non parti da un foglio bianco (tranne negli scacchi, dove prepari tu una posizione nuova su una scacchiera vuota). L’app apre in Crea una <b>struttura pronta</b> (la partita che hai appena giocato, oppure una nuova del livello che scegli) e tu la trasformi; l’app controlla ogni passo.</li></ol><p>Anche durante una partita trovi il pulsante <b>Crealo tu</b>.</p>')+
   sec('crea','Creare un gioco','<ol class="gsteps"><li><b>Scegli un gioco</b> dalla pagina <a href="#home">Giochi</a>. I giochi sono divisi in famiglie: Disegno e spazio, Parole, Numeri logica e tavolo, Squadra.</li><li><b>Segui il riquadro Passo passo</b> a destra (sul telefono, sotto il foglio). Con il pulsante a forma di altoparlante le istruzioni vengono lette ad alta voce.</li><li><b>Crea</b>: tocca, disegna, scrivi. Puoi provare e correggere: <b>Annulla</b> torna indietro di un passo, <b>Ripeti</b> lo rifà, <b>Ricomincia da capo</b> dà un foglio nuovo (e anche quello si annulla).</li><li><b>Premi Controlla</b>: l’app ti dice se il gioco funziona e, se no, che cosa sistemare. Per esempio: la strada del labirinto arriva all’uscita? Il sudoku ha una sola soluzione? Le parole del cruciverba esistono?</li><li><b>Dai un titolo e una dedica</b> nel riquadro "Per chi è?": compaiono in cima al foglio stampato.</li></ol><h3>Cambiare le regole e inventare</h3><ul><li><b>Inventa una variante</b>: in quasi tutti i giochi di Crea il riquadro <b>Cambia le regole</b> porta a <a href="#inventa">Inventa un gioco</a>, con le regole di quel gioco già scritte. Le cambi, le provi con le domande guida e stampi il foglio del tuo gioco nuovo. L’app controlla che il foglio sia completo e chiaro; se il gioco funziona lo dicono le partite di prova.</li><li><b>Regole in più da combinare</b>: nel <a href="#sudoku">Sudoku</a> le diagonali, le finestre, le caselle centrali e pari e dispari; nel <a href="#futoshiki">Futoshiki</a> le diagonali e pari e dispari; nel <a href="#suguru">Suguru</a> pari e dispari. Qui l’app sa ancora verificare che la soluzione sia una sola. Nella <a href="#dama">Dama</a> scegli varianti conosciute (presa all’indietro, dama volante, presa libera, dama a perdere), che finiscono sul foglio delle regole.</li><li><b>Scrivi la tua storia</b> in <a href="#avventura">Avventura a dadi</a> e <b>inventa il tuo alfabeto</b> di simboli in <a href="#cifrari">Messaggi cifrati</a>.</li></ul><p class="evidence">Alcuni giochi usano il dizionario italiano (cruciverba a schema, crittografato, anagrammi, ruota di lettere). La prima volta serve la connessione per scaricarlo (circa 3 MB); poi resta sul dispositivo.</p>')+
   sec('esporta','Esportare e condividere','<p>In ogni strumento di Crea il riquadro <b>Esporta e condividi</b> riassume tutti i modi per portare fuori un gioco:</p><ul><li><b>Come file</b>: <b>Esporta questo gioco</b> crea un piccolo file da mandare per email o WhatsApp; chi lo riceve preme <b>Importa un gioco</b> (in Crea, in Gioca o in I miei lavori) e lo ritrova pronto, anche da modificare. Anche una partita di Gioca si esporta, con <b>Esporta la partita</b>.</li><li><b>Per giocare con altri</b>: in ogni partita, <b>Sfida qualcuno</b> manda la stessa partita ad altre persone; ognuno la risolve sul suo dispositivo e poi si confrontano i tempi. Giocare insieme nello stesso momento da telefoni diversi non è possibile, perché servirebbe un server e l’app non invia dati a nessuno. Nel <b>Memory</b> si gioca anche <b>a turno sullo stesso dispositivo</b>, da 2 a 4 giocatori, ognuno con il suo punteggio.</li><li><b>Su carta</b>: Stampa. Esce un foglio pulito, con la soluzione su una pagina a parte.</li><li><b>In PDF</b>: Stampa e, come stampante, scegli «Salva come PDF». Il PDF si manda per email o WhatsApp e si stampa anche in copisteria.</li><li><b>Da giocare sullo schermo</b>: Crea il link da giocare; con il QR code il link si stampa su un biglietto.</li><li><b>Come immagine</b>: Scarica immagine (un file SVG, che si inserisce in documenti e presentazioni).</li><li><b>In un libretto</b>: salva i tuoi giochi e raccoglili con <a href="#libro">Crea un libretto</a>.</li><li><b>Su un altro dispositivo</b>: I miei lavori → Esporta file, poi Importa.</li></ul>')+
   sec('libretto','Il tuo libretto: crearlo, stamparlo, regalarlo','<h3>Crearlo</h3><ol class="gsteps"><li><b>Crea i giochi</b> seguendo i percorsi (pagina <a href="#home">Inizia</a>) e premi <b>Salva nei miei lavori</b> per ognuno. Usa temi, nomi e parole di chi lo riceverà: è questo che rende un libretto unico.</li><li>Apri <a href="#libro">Crea un libretto</a>: spunta i giochi che hai creato tu e, se vuoi, aggiungi giochi nuovi creati dall’app. Scrivi titolo, sottotitolo, autore; <b>riscrivi l’introduzione con parole tue</b> (quella proposta è solo un esempio, scritto con l’aiuto di un’intelligenza artificiale). Scegli il formato.</li><li>Premi <b>Prepara il libro</b> e guarda l’anteprima; <b>Controlla</b> ti avverte se qualche pagina è troppo piena.</li><li><b>Stampa → Salva come PDF</b>, con margini «Nessuno» e grafica di sfondo attiva. Le soluzioni sono in fondo. Apri sempre il PDF e sfoglialo tutto prima di usarlo.</li></ol>'+
