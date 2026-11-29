@@ -4,14 +4,23 @@
 
 App web gratuita che accompagna il libro e il corso. Funziona su telefono, tablet e computer, si può installare come un'icona e lavora anche senza connessione. Nessun account, nessun dato inviato: tutto resta sul dispositivo (dalla 3.34 anche i caratteri sono dentro la pagina, senza richieste a servizi esterni).
 
-## Che cosa contiene questa cartella (versione 3.58)
-- `index.html` – l'app completa (versione 3.58, 29 novembre 2026)
-- `sw.js` – funzionamento senza connessione (cache giocogonia-v78; dizionario in una cache separata)
-- `VERIFICA-3.58.md` – il collaudo di questa versione (quelli delle versioni 3.52–3.57 sono negli zip delle prove)
+## Che cosa contiene questa cartella (versione 3.59)
+- `index.html` – l'app completa (versione 3.59, 29 novembre 2026)
+- `sw.js` – funzionamento senza connessione (cache giocogonia-v79; dizionario in una cache separata)
+- `VERIFICA-3.59.md` – il collaudo di questa versione (quelli delle versioni 3.52–3.58 sono negli zip delle prove)
 - `manifest.webmanifest`, `icon.svg` – installazione come app
 - `dizionario/` – parole italiane per i giochi di parole, con la licenza
 
 Nota del 24 novembre 2026: la 3.52 parte dalla copia della 3.51 pubblicata su claude.ai il 19 novembre. Il dizionario è identico a quella copia (impronte SHA-256 controllate); `index.html` è quella copia con le sole correzioni della 3.52, applicate dallo script `patch352.py` (nello zip delle prove). `sw.js` è stato riscritto seguendo le note di lavoro della 3.44–3.51, perché il file originale della 3.51 non è stato ritrovato. I sorgenti separati (src/, tools/, tests/) e i file VERIFICA-3.30…3.51 non sono stati ritrovati.
+
+## Versione 3.59 (29 novembre 2026)
+Correzioni trovate scrivendo i capitoli 12–14 del libro:
+- **Indizi divisi:** se le persone sono più degli indizi, qualcuno resterebbe con la scheda vuota. Prima l’avviso diceva «Qualcuno ha un solo indizio»; ora dice quante persone non hanno nessun indizio.
+- **Debriefing dei giochi di squadra:** il copione diceva che il debriefing «produce l’effetto» con un miglioramento del 20–25 %. Lo studio citato (Tannenbaum e Cerasoli, 2013) riguarda attività di lavoro e di addestramento: ora il testo lo dice, e dice che per esercizi come questi non ci sono studi del genere.
+- **Quadrati spezzati:** «Bavelas, anni ’50» diventa: attribuito ad Alex Bavelas, descritto in un suo articolo del 1973 e diffuso dal manuale di Pfeiffer e Jones del 1974.
+- **Decisione per consenso:** lo studio di Hall e Watson (1970) è citato come origine delle indicazioni, senza attribuirgli un risultato che non abbiamo potuto verificare.
+- **Messaggi cifrati, lezione su Polibio:** Polibio descrive cinque gruppi di lettere e le torce; la tabella 5 × 5 è lo sviluppo moderno.
+- Verifica in `VERIFICA-3.59.md`.
 
 ## Versione 3.58 (29 novembre 2026)
 - **La dama si gioca sullo schermo.** In Gioca c’è la voce Dama, nella famiglia Logica e spazio: la dama italiana contro il computer, in cinque livelli (dal computer che sbaglia spesso a quello che vede 6 mosse in avanti), oppure in due sullo stesso schermo. Si tocca una pedina e i pallini mostrano dove può andare; nelle prese di più pezzi si tocca una casella dopo l’altra. Le regole sono quelle della Federazione Italiana Dama, comprese le quattro precedenze nella presa; le pedine che devono mangiare sono cerchiate. Patta (regola dell’app): stessa posizione per la terza volta, oppure 40 mosse per parte senza muovere pedine né mangiare.
@@ -297,7 +306,7 @@ Sedici strumenti, uno per ogni gioco del corso. In ognuno: Controlla, Annulla e 
 
 ## Come pubblicarla su GitHub Pages
 Attenzione: se si rinomina il repository `attivamente`, GitHub **non** reindirizza il vecchio indirizzo della pagina, e i QR e i link già diffusi smetterebbero di funzionare. Per questo:
-1. **Crea un nuovo repository pubblico** chiamato `giocogonia` e carica tutti i file di questa cartella, compresa la cartella `dizionario` (index.html, sw.js, manifest.webmanifest, icon.svg, LEGGIMI.md, VERIFICA-3.58.md, dizionario/).
+1. **Crea un nuovo repository pubblico** chiamato `giocogonia` e carica tutti i file di questa cartella, compresa la cartella `dizionario` (index.html, sw.js, manifest.webmanifest, icon.svg, LEGGIMI.md, VERIFICA-3.59.md, dizionario/).
 2. In Settings → Pages scegli "Deploy from a branch", ramo `main`, cartella `/ (root)`, e salva. Dopo un paio di minuti l'app è online a `https://NOMEUTENTE.github.io/giocogonia/`.
 3. **Nel vecchio repository `attivamente`** cancella i file dell'app e carica solo i due file della cartella `vecchio-indirizzo` (index.html e sw.js). Chi apre il vecchio indirizzo, o un vecchio link di gioco, viene portato alla nuova app; le copie salvate della vecchia app vengono cancellate dai dispositivi, quelle di Giocogonia no.
 4. Crea il nuovo QR code dall'indirizzo `https://NOMEUTENTE.github.io/giocogonia/`.
