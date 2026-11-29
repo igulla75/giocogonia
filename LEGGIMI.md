@@ -4,14 +4,36 @@
 
 App web gratuita che accompagna il libro e il corso. Funziona su telefono, tablet e computer, si può installare come un'icona e lavora anche senza connessione. Nessun account, nessun dato inviato: tutto resta sul dispositivo (dalla 3.34 anche i caratteri sono dentro la pagina, senza richieste a servizi esterni).
 
-## Che cosa contiene questa cartella (versione 3.59)
-- `index.html` – l'app completa (versione 3.59, 29 novembre 2026)
-- `sw.js` – funzionamento senza connessione (cache giocogonia-v79; dizionario in una cache separata)
-- `VERIFICA-3.59.md` – il collaudo di questa versione (quelli delle versioni 3.52–3.58 sono negli zip delle prove)
+## Che cosa contiene questa cartella (versione 3.61)
+- `index.html` – l'app completa (versione 3.61, 29 novembre 2026)
+- `sw.js` – funzionamento senza connessione (cache giocogonia-v81; dizionario in una cache separata)
+- `VERIFICA-3.61.md` – il collaudo di questa versione (quelli delle versioni 3.52–3.60 sono negli zip delle prove)
 - `manifest.webmanifest`, `icon.svg` – installazione come app
 - `dizionario/` – parole italiane per i giochi di parole, con la licenza
 
 Nota del 24 novembre 2026: la 3.52 parte dalla copia della 3.51 pubblicata su claude.ai il 19 novembre. Il dizionario è identico a quella copia (impronte SHA-256 controllate); `index.html` è quella copia con le sole correzioni della 3.52, applicate dallo script `patch352.py` (nello zip delle prove). `sw.js` è stato riscritto seguendo le note di lavoro della 3.44–3.51, perché il file originale della 3.51 non è stato ritrovato. I sorgenti separati (src/, tools/, tests/) e i file VERIFICA-3.30…3.51 non sono stati ritrovati.
+
+## Versione 3.61 (29 novembre 2026)
+**Tutti i giochi si giocano sullo schermo, tranne quelli di squadra** (che sono fatti per un gruppo nella stessa stanza). In Gioca ci sono sei giochi nuovi, ognuno in cinque livelli e con il suo percorso «Gioca, impara, crea» (i giochi con un percorso sono ora 42):
+- **Quadrati magici** (Numeri): dal 3×3 al 5×5, con una sola soluzione. Le somme di righe, colonne e diagonali si vedono a lato. L’aiuto completa una riga che ha una sola casella vuota e spiega la sottrazione.
+- **Gioco dell’oca** (Numeri): il percorso numerato con le caselle speciali, da 20 a 100 caselle, contro il computer o da 2 a 4 persone sullo stesso schermo. Ai livelli alti serve il numero esatto per arrivare.
+- **Trova le differenze** (Memoria e attenzione): da 3 a 12 differenze, da toccare in una delle due scene. Sul telefono le scene stanno una sopra l’altra.
+- **Cruciverba** (Parole): da 6 a 14 parole incrociate, con 244 definizioni scritte per l’app.
+- **Indovinelli** (Parole): 49 indovinelli in tre livelli di difficoltà. Alcuni accettano più risposte (buca o buco).
+- **Rebus** (Parole): 60 rebus fatti con i disegni dell’app e con lettere.
+- **Disegno libero**: mandala, disegno a motivi e linee libere si aprono anche dalla pagina Gioca.
+- Definizioni, indovinelli e rebus sono stati scritti con l’IA (Claude) e controllati uno per uno; un programma controlla che tutte le parole siano nel dizionario dell’app.
+- Anagrammi e ruota di lettere: tolte le parole che si scrivono con l’accento (PERCHÉ, GIÀ, CIÒ…), perché sulle tessere l’accento non compare.
+- Il cruciverba a schema delle riviste (ogni casella in due parole) non si crea in automatico: servirebbero definizioni per decine di migliaia di parole. Resta in Crea, con le proprie definizioni.
+- Verifica in `VERIFICA-3.61.md`.
+
+## Versione 3.60 (29 novembre 2026)
+Primo passo per rendere giocabili sullo schermo tutti i giochi (tranne quelli di squadra). Tre giochi nuovi in Gioca, ognuno in cinque livelli e con il suo percorso «Gioca, impara, crea» (i giochi con un percorso sono ora 36):
+- **Binario** (famiglia Numeri): dal 4×4 con le forme all’8×8. Ogni partita ha una sola soluzione. Ai primi quattro livelli si risolve con le tre regole semplici; all’Esperto servono ragionamenti più lunghi. «Aiuto: una mossa» corregge un errore oppure scrive una casella e spiega quale regola la decide.
+- **Anagrammi** (famiglia Parole): 5 o 6 parole molto comuni, da 4 a 10 lettere, scelte fra quelle che con le stesse lettere non formano nessun’altra parola del dizionario dell’app. Ai primi due livelli c’è la prima lettera. L’aiuto scrive una lettera alla volta.
+- **Ruota di lettere** (famiglia Parole): si toccano le lettere della ruota per formare le parole; vanno trovate tutte le parole «molto comuni» del dizionario, più la parola lunga con la stella. Le altre parole vere valgono come parole in più.
+- Corretto: l’aiuto di un binario creato in Crea e giocato con un link usava le regole del sudoku.
+- Verifica in `VERIFICA-3.60.md`.
 
 ## Versione 3.59 (29 novembre 2026)
 Correzioni trovate scrivendo i capitoli 12–14 del libro:
@@ -306,7 +328,7 @@ Sedici strumenti, uno per ogni gioco del corso. In ognuno: Controlla, Annulla e 
 
 ## Come pubblicarla su GitHub Pages
 Attenzione: se si rinomina il repository `attivamente`, GitHub **non** reindirizza il vecchio indirizzo della pagina, e i QR e i link già diffusi smetterebbero di funzionare. Per questo:
-1. **Crea un nuovo repository pubblico** chiamato `giocogonia` e carica tutti i file di questa cartella, compresa la cartella `dizionario` (index.html, sw.js, manifest.webmanifest, icon.svg, LEGGIMI.md, VERIFICA-3.59.md, dizionario/).
+1. **Crea un nuovo repository pubblico** chiamato `giocogonia` e carica tutti i file di questa cartella, compresa la cartella `dizionario` (index.html, sw.js, manifest.webmanifest, icon.svg, LEGGIMI.md, VERIFICA-3.61.md, dizionario/).
 2. In Settings → Pages scegli "Deploy from a branch", ramo `main`, cartella `/ (root)`, e salva. Dopo un paio di minuti l'app è online a `https://NOMEUTENTE.github.io/giocogonia/`.
 3. **Nel vecchio repository `attivamente`** cancella i file dell'app e carica solo i due file della cartella `vecchio-indirizzo` (index.html e sw.js). Chi apre il vecchio indirizzo, o un vecchio link di gioco, viene portato alla nuova app; le copie salvate della vecchia app vengono cancellate dai dispositivi, quelle di Giocogonia no.
 4. Crea il nuovo QR code dall'indirizzo `https://NOMEUTENTE.github.io/giocogonia/`.
