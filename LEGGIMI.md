@@ -4,14 +4,39 @@
 
 App web gratuita che accompagna il libro e il corso. Funziona su telefono, tablet e computer, si può installare come un'icona e lavora anche senza connessione. Nessun account, nessun dato inviato: tutto resta sul dispositivo (dalla 3.34 anche i caratteri sono dentro la pagina, senza richieste a servizi esterni).
 
-## Che cosa contiene questa cartella (versione 3.53)
-- `index.html` – l'app completa (versione 3.53, 24 novembre 2026)
-- `sw.js` – funzionamento senza connessione (cache giocogonia-v73; dizionario in una cache separata)
-- `VERIFICA-3.53.md` – il collaudo di questa versione (quello della 3.52 è nello zip delle prove)
+## Che cosa contiene questa cartella (versione 3.56)
+- `index.html` – l'app completa (versione 3.56, 28 novembre 2026)
+- `sw.js` – funzionamento senza connessione (cache giocogonia-v76; dizionario in una cache separata)
+- `VERIFICA-3.56.md` – il collaudo di questa versione (quelli delle versioni 3.52–3.55 sono negli zip delle prove)
 - `manifest.webmanifest`, `icon.svg` – installazione come app
 - `dizionario/` – parole italiane per i giochi di parole, con la licenza
 
 Nota del 24 novembre 2026: la 3.52 parte dalla copia della 3.51 pubblicata su claude.ai il 19 novembre. Il dizionario è identico a quella copia (impronte SHA-256 controllate); `index.html` è quella copia con le sole correzioni della 3.52, applicate dallo script `patch352.py` (nello zip delle prove). `sw.js` è stato riscritto seguendo le note di lavoro della 3.44–3.51, perché il file originale della 3.51 non è stato ritrovato. I sorgenti separati (src/, tools/, tests/) e i file VERIFICA-3.30…3.51 non sono stati ritrovati.
+
+## Versione 3.56 (28 novembre 2026)
+- **Unisci i puntini si gioca sullo schermo.** Si toccano i punti in ordine e la linea si disegna da sola; sopra il foglio è sempre scritto quale numero cercare (anche con il foglio ingrandito). Se si tocca il numero sbagliato l’app lo dice e non succede niente; dove c’è la stellina la linea riparte. Ci sono «Aiuto: una mossa», Annulla, «Mostra il disegno», la stampa; la partita lasciata a metà riprende. Alla fine compare il disegno completo e, accanto, l’immagine da cui è nato (l’opera d’esempio o la foto scelta sul dispositivo).
+- **In Gioca** c’è la nuova voce Unisci i puntini, nella famiglia Arte e colori, in cinque livelli (da circa 30 a 500 puntini). Si sceglie l’immagine: un’opera scaricata da un museo, una propria foto, oppure l’orso di Leonardo. Per l’orso le linee sono state ricalcate punto per punto dal disegno originale, con l’aiuto dell’IA, perché la punta d’argento è troppo tenue per ricavarle in automatico.
+- **In Crea**, nella fase dei puntini: «Gioca sullo schermo» prova subito il foglio; «Crea il link da giocare» lo manda a qualcuno; «Usa l’orso di Leonardo» mette l’esempio sotto il foglio.
+- Nuovo percorso «Gioca, impara, crea» per Unisci i puntini, con un piccolo corso in quattro lezioni. I giochi con un percorso sono ora 32.
+- Corretto: nel percorso di Colorare con i numeri il pulsante «Parti da una partita nuova» non faceva nulla (diceva «Riprova»); ora apre lo strumento, dove si sceglie l’immagine.
+- Con molti puntini (oltre 120) due numeri possono stare un po’ più vicini, perché sono scritti più piccoli; con «Numeri grandi» i punti restano più distanziati.
+- Verifica in `VERIFICA-3.56.md`.
+
+## Versione 3.55 (28 novembre 2026)
+- **Unisci i puntini: figura automatica da un'immagine.** Con una foto, un disegno o un'opera d'arte libera da diritti messa sotto il foglio, il pulsante «Ricava il contorno dall'immagine» lavora in due modi:
+  - **«Le linee del disegno, punti sugli angoli»** (nuovo, consigliato per disegni, incisioni e opere): segue le linee dell'immagine e mette i puntini dove la linea cambia direzione, come nei libri di unisci i puntini; dove la linea è dritta ne bastano pochi. Si sceglie il tipo di immagine (disegno o incisione; foto o dipinto) e il dettaglio;
+  - **«Il contorno delle sagome»**: segue i bordi delle parti scure (o chiare, con la casella apposita).
+  Tre livelli di dettaglio, un cursore per spostare il confine fra chiaro e scuro. L'app propone quanti puntini usare e, nel modo a linee, toglie i punti che finirebbero troppo vicini a un altro numero. La casella «Punti sugli angoli» si può accendere e spegnere anche per le figure disegnate a mano. Tutto avviene sul dispositivo.
+- «Controlla» non segnala più come «troppo vicini» il primo e l'ultimo punto di una parte chiusa: sono uniti da una linea.
+- Nello strumento ci sono i passi per prendere un'opera dai musei con raccolte libere (gli stessi di Colorare con i numeri).
+- Fino a 500 puntini (prima 300), con numeri più piccoli oltre i 300; i file e i link ricevuti accettano i nuovi limiti.
+- Verifica in `VERIFICA-3.55.md`.
+
+## Versione 3.54 (28 novembre 2026)
+- **Italiano:** nel Percorso dei numeri la regola 4 usava il condizionale dopo «se» («se il dado ti porterebbe…»): ora è «se il dado ti portasse oltre l'ultima casella, ti fermeresti sull'ultima». Stesso errore corretto nell'aiuto del Sudoku («toglie un simbolo solo se la soluzione resta unica»).
+- **Più chiara la regola 5 del Percorso dei numeri:** se il computer arriva prima ha vinto lui, ma chi gioca continua fino in fondo. Il gioco funzionava già così; è cambiata solo la spiegazione.
+- **Pagina Crea:** le etichette verdi e arancioni sugli studi possono andare a capo. Prima, con un testo lungo (per esempio nel Percorso dei numeri), uscivano dal bordo della scheda; a 1024 pixel di larghezza succedeva in 8 schede.
+- Verifica in `VERIFICA-3.54.md`.
 
 ## Versione 3.53 (24 novembre 2026)
 - **Nuovo nome: Giocogonia.** Il nome unisce *gioco* e *-gonia* (dal greco, «nascita, origine», come in cosmogonia): il posto dove nascono i giochi. Il vecchio nome risultava già registrato come marchio da altri, anche per giochi, software e formazione.
@@ -27,7 +52,7 @@ Nota del 24 novembre 2026: la 3.52 parte dalla copia della 3.51 pubblicata su cl
 - Verifica in `VERIFICA-3.52.md`.
 
 ## Versioni dalla 3.30 alla 3.51 (riassunto)
-- **3.51 (19 novembre)** – Avventura a dadi: controllo completo delle storie scritte in Crea; il gioco si ferma se sullo schermo comparirebbe «NaN» o «undefined». Corretti lavori veri rifiutati per errore in circa 12 giochi; Crittografato, Condividi, Percorso dei numeri e «Indizi minimi» dell'Hexadoku resi più solidi.
+- **3.51 (19 novembre)** – Avventura a dadi: controllo completo delle storie scritte in Crea; il gioco si ferma se sullo schermo dovesse comparire «NaN» o «undefined». Corretti lavori veri rifiutati per errore in circa 12 giochi; Crittografato, Condividi, Percorso dei numeri e «Indizi minimi» dell'Hexadoku resi più solidi.
 - **3.50 (18 novembre)** – Schema dei dati per ogni gioco (tipi e campi obbligatori) per i file e i link ricevuti; titolo e dedica solo testo. Corretti i link di Domino, Kim, Sequenze e Blocchi di Corsi creati in Crea.
 - **3.49 (18 novembre)** – Controllo di coerenza fra i campi dei giochi ricevuti (per esempio il Percorso dei numeri da 5 a 100 caselle).
 - **3.48 (18 novembre)** – Limiti per ogni gioco e campo nei file e nei link ricevuti: niente più blocchi con numeri assurdi.
@@ -262,7 +287,7 @@ Sedici strumenti, uno per ogni gioco del corso. In ognuno: Controlla, Annulla e 
 
 ## Come pubblicarla su GitHub Pages
 Attenzione: se si rinomina il repository `attivamente`, GitHub **non** reindirizza il vecchio indirizzo della pagina, e i QR e i link già diffusi smetterebbero di funzionare. Per questo:
-1. **Crea un nuovo repository pubblico** chiamato `giocogonia` e carica tutti i file di questa cartella, compresa la cartella `dizionario` (index.html, sw.js, manifest.webmanifest, icon.svg, LEGGIMI.md, VERIFICA-3.53.md, dizionario/).
+1. **Crea un nuovo repository pubblico** chiamato `giocogonia` e carica tutti i file di questa cartella, compresa la cartella `dizionario` (index.html, sw.js, manifest.webmanifest, icon.svg, LEGGIMI.md, VERIFICA-3.56.md, dizionario/).
 2. In Settings → Pages scegli "Deploy from a branch", ramo `main`, cartella `/ (root)`, e salva. Dopo un paio di minuti l'app è online a `https://NOMEUTENTE.github.io/giocogonia/`.
 3. **Nel vecchio repository `attivamente`** cancella i file dell'app e carica solo i due file della cartella `vecchio-indirizzo` (index.html e sw.js). Chi apre il vecchio indirizzo, o un vecchio link di gioco, viene portato alla nuova app; le copie salvate della vecchia app vengono cancellate dai dispositivi, quelle di Giocogonia no.
 4. Crea il nuovo QR code dall'indirizzo `https://NOMEUTENTE.github.io/giocogonia/`.

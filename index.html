@@ -136,6 +136,8 @@ input.wide{min-height:var(--hit);padding:0 12px;border:1px solid var(--rule);bor
 .bench.game .sheet.zoomed #work svg,.sheet.zoomed #work svg{max-height:none}
 .sheet.panmode .board,.sheet.panmode .boardfree{touch-action:auto}
 .sheet.panmode svg{pointer-events:none}
+.keyline.pt-next{background:var(--card,#fff);padding:6px 10px;margin:0 auto 6px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.12);width:max-content;max-width:100%}
+.sheet.zoomed .keyline.pt-next{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:50;max-width:92vw}
 .sheet:fullscreen{max-height:none;overflow:auto;background:var(--card)}
 @media print{.zoombar{display:none!important}.sheet.zoomed{max-height:none;overflow:visible}.sheet.zoomed .board,.sheet.zoomed .boardfree{width:100%}}
 .stkpick{display:flex;flex-wrap:wrap;gap:4px}
@@ -436,6 +438,7 @@ button,select,input{font:inherit;color:inherit}
 .family h2 small{font-family:var(--f-body);font-weight:400;font-size:.68em;color:var(--graphite)}
 .tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .tool{display:grid;gap:10px;align-content:start;padding:16px;border:1px solid var(--rule);border-radius:14px;background:var(--card);text-decoration:none;color:var(--ink);min-height:150px}
+.tool{grid-template-columns:minmax(0,1fr);min-width:0}.tool>*{min-width:0}.tool .evchip{white-space:normal;text-align:left;border-radius:12px;line-height:1.3;max-width:100%;justify-self:start}
 a.tool:hover{border-color:var(--accent)}
 .tool.soon{background:transparent;border-style:dashed;color:var(--graphite)}
 .tool .ico{width:52px;height:52px}
@@ -2176,7 +2179,7 @@ var FAMILIES = [
   { name:'Disegno e spazio', hint:'non serve leggere né contare', tools:[
     { id:'labirinti', name:'Labirinti', ev:'plausibile', text:'Disegna il percorso su una griglia: l’app controlla che ci sia una strada fino all’uscita.' },
     { id:'differenze', name:'Trova le differenze', ev:'plausibile', text:'Disegni una scena, l’app la copia: tu cambi qualche particolare.' },
-    { id:'puntini', name:'Unisci i puntini', ev:'plausibile', text:'Metti i punti in ordine: l’app li numera e controlla la figura.' },
+    { id:'puntini', name:'Unisci i puntini', ev:'plausibile', text:'Disegna la figura o ricavala da una foto o da un’opera d’arte: l’app mette i punti, li numera e controlla.' },
     { id:'tangram', name:'Tangram', ev:'plausibile', text:'Componi una figura con i sette pezzi e stampala come sagoma da riempire.' }, ]},
   { name:'Memoria e attenzione', hint:'giochi brevi, da fare anche ogni giorno', tools:[
     { id:'memory', name:'Memory', ev:'plausibile', text:'Carte con parole, disegni o le tue foto, da stampare e ritagliare.' },
@@ -2285,7 +2288,7 @@ function renderHome(){
     });
     html += '</div></section>';
   });
-  html += '</div><p class="note">Le etichette (studi controllati, studi preliminari, per analogia) dicono che tipo di studi esiste oggi su ciascun tipo di gioco. Nessun gioco è una cura: può accompagnare, non sostituire, l’aiuto di un professionista. I tuoi lavori restano su questo dispositivo e non vengono inviati a nessuno. Il dizionario italiano viene dalle «Liste di parole italiane» di Francesco Napoletano (licenza MIT). Giocogonia versione 3.53.</p>';
+  html += '</div><p class="note">Le etichette (studi controllati, studi preliminari, per analogia) dicono che tipo di studi esiste oggi su ciascun tipo di gioco. Nessun gioco è una cura: può accompagnare, non sostituire, l’aiuto di un professionista. I tuoi lavori restano su questo dispositivo e non vengono inviati a nessuno. Il dizionario italiano viene dalle «Liste di parole italiane» di Francesco Napoletano (licenza MIT). Giocogonia versione 3.56.</p>';
   app.innerHTML = html;
 }
 
@@ -7062,7 +7065,7 @@ var S=TOOLS.sudoku={
       else { var h=''; for(var v=1;v<=S.max(d);v++) h+='<button class="btn" data-p="'+v+'" aria-label="Simbolo '+v+'"'+(d.sel?'':' disabled')+'><svg viewBox="0 0 '+cs+' '+cs+'" width="'+cs+'" height="'+cs+'">'+S.sym(d,v,cs/2,cs/2,cs)+'</svg></button>';
         pad.innerHTML=h+'<button class="btn" data-p="0"'+(d.sel?'':' disabled')+'>Cancella</button>'+(d.sel?'':'<p class="evidence">Tocca prima una casella'+(d.phase==='gioca'?' vuota':'')+' della griglia.</p>'); } }
     if(ph){ if(d.phase==='costruisci') ph.innerHTML='<div class="row"><button class="btn" id="b-base">Griglia pronta</button><button class="btn" id="b-mix">Rimescola</button><button class="btn" id="b-empty">Svuota</button></div>';
-      else if(d.phase==='togli') ph.innerHTML=(d.kind==='sudoku'?'<p class="label">Aiutami a togliere fino al livello</p><div class="seg">'+[[1,'Facile'],[2,'Medio'],[3,'Difficile'],[4,'Esperto']].map(function(x){ return '<button class="btn" data-t="'+x[0]+'" aria-pressed="'+(d.target===x[0])+'">'+x[1]+'</button>'; }).join('')+'</div>':'')+'<div class="row"><button class="btn primary" id="b-dig">Togli per me, in modo simmetrico</button><button class="btn" id="b-unhide">Rimetti tutto</button></div><div id="dig-msg"></div><p class="evidence">L’aiuto parte dalle caselle che hai già nascosto e non toglie mai un simbolo se la soluzione smetterebbe di essere unica.</p>';
+      else if(d.phase==='togli') ph.innerHTML=(d.kind==='sudoku'?'<p class="label">Aiutami a togliere fino al livello</p><div class="seg">'+[[1,'Facile'],[2,'Medio'],[3,'Difficile'],[4,'Esperto']].map(function(x){ return '<button class="btn" data-t="'+x[0]+'" aria-pressed="'+(d.target===x[0])+'">'+x[1]+'</button>'; }).join('')+'</div>':'')+'<div class="row"><button class="btn primary" id="b-dig">Togli per me, in modo simmetrico</button><button class="btn" id="b-unhide">Rimetti tutto</button></div><div id="dig-msg"></div><p class="evidence">L’aiuto parte dalle caselle che hai già nascosto e toglie un simbolo solo se la soluzione resta unica.</p>';
       else ph.innerHTML='<div class="row"><button class="btn'+(d.noteMode?' on':'')+'" id="b-notes" aria-pressed="'+d.noteMode+'">Note a matita: '+(d.noteMode?'sì':'no')+'</button><button class="btn" id="b-auto">Scrivi tutte le note</button><button class="btn" id="b-clearplay">Svuota la griglia (si annulla)</button></div><label class="check"><input type="checkbox" id="c-err"'+(d.showErr?' checked':'')+'> Segnala gli errori</label>'+S.playStatus(d); }
     var mode = ctx.ui.printing ? 'puzzle' : d.phase==='togli' ? 'edit' : d.phase==='gioca' ? 'play' : 'build';
     ctx.work.innerHTML='<div class="board paper">'+S.svg(d, mode)+'</div>'+(ctx.ui.printing?'<p class="keyline">'+S.rulesText(d).replace(/^Regole[^:]*: /,'')+'</p>':''); },
@@ -8354,7 +8357,7 @@ TOOLS.percnum = {
   id:'percnum', title:'Il percorso dei numeri', defTitle:'Il percorso dei numeri', ev:'solido:bimbi',
   val:val, count:count, roll:roll, board:board,
   play:{ intro:'Lancia il dado e tocca la casella dove arrivi, contando con i numeri delle caselle.',
-    steps:['Premi «Lancia il dado».','Conta partendo dalla casella dopo la tua, dicendo i numeri scritti: da 3, con il dado 2, dici «quattro, cinque».','Tocca la casella dove arrivi: se sbagli, l’app conta con te.','Vince chi arriva per primo all’ultima casella, ma la partita è finita quando ci arrivi tu.'],
+    steps:['Premi «Lancia il dado».','Conta partendo dalla casella dopo la tua, dicendo i numeri scritti: da 3, con il dado 2, dici «quattro, cinque».','Tocca la casella dove arrivi: se sbagli, l’app conta con te.','Vince chi arriva per primo all’ultima casella, ma tu continui comunque fino in fondo: la partita finisce quando ci arrivi tu.'],
     prepare:function(d){ d.pos=d.pos||0; d.cpos=d.cpos||0; d.turn=d.turn||0; d.phase=d.phase||'roll'; d.err=0; d.said=[]; d.msg=''; if(d.voice==null) d.voice=false; if(d.vs==null) d.vs=true; },
     side:function(ctx){ var d=ctx.d; return '<div class="panel"><div id="pn-stat" class="explain"></div>'+
       '<label class="check"><input type="checkbox" id="c-pnv"'+(d.voice?' checked':'')+(typeof canSpeak!=='undefined'&&canSpeak?'':' disabled')+'> Leggi i numeri ad alta voce</label>'+
@@ -9435,21 +9438,200 @@ function resample(a, k){ if(a.length<2) return a.slice(); var L=len(a), step=L/M
   // aggancia gli spigoli al punto più vicino, così la figura resta riconoscibile
   cpts.forEach(function(c){ var bi=0, bd=1e9; out.forEach(function(p,j){ var dd=Math.hypot(p[0]-c[0],p[1]-c[1]); if(dd<bd){ bd=dd; bi=j; } }); if(bi>0 && bi<out.length-1) out[bi]=c.slice(); });
   return out.map(function(p){ return [Math.round(p[0]),Math.round(p[1])]; }); }
+// 3.55: CONTORNO DALL'IMMAGINE. L'immagine (foto, disegno, opera libera da diritti) viene ridotta a una griglia
+// di G×G quadratini disposta come sul foglio (1000×1000, adattata senza deformarla), resa in toni di grigio e
+// sfocata appena; la soglia fra chiaro e scuro si calcola con il metodo di Otsu (si può spostare con il cursore).
+// Delle zone scure (o chiare, se la figura è chiara su fondo scuro) si seguono i bordi lungo i lati dei quadratini:
+// ogni zona dà un contorno esterno e, se ci sono, i contorni dei suoi buchi. Le linee si ammorbidiscono, si
+// semplificano (Ramer-Douglas-Peucker) e diventano le parti della figura. Tutto avviene sul dispositivo.
+var AUTOPT={ det:'2', inv:false, bias:0, mode:'linee', kind:'disegno' };
+var AUTODET={ '1':{ K:1, holes:0, minA:0.02, win:3, eps:1.6 }, '2':{ K:6, holes:0.006, minA:0.004, win:2, eps:1.1 }, '3':{ K:24, holes:0.0012, minA:0.0008, win:1, eps:0.8 } };
+function autoFig(url, opt, cb){ var im=new Image();
+  im.onerror=function(){ cb(null,'Non riesco a leggere questa immagine.'); };
+  im.onload=function(){ try{
+    var G=280, c=document.createElement('canvas'); c.width=c.height=G; var g=c.getContext('2d');
+    g.fillStyle='#ffffff'; g.fillRect(0,0,G,G);
+    var s=Math.min(G/im.width,G/im.height), w=im.width*s, h=im.height*s, ox=(G-w)/2, oy=(G-h)/2; g.drawImage(im,ox,oy,w,h);
+    var D=g.getImageData(0,0,G,G).data, N=G*G, L=new Float32Array(N), i, x, y;
+    for(i=0;i<N;i++) L[i]=0.299*D[4*i]+0.587*D[4*i+1]+0.114*D[4*i+2];
+    for(var pass=0;pass<2;pass++){ var M=new Float32Array(N); for(y=0;y<G;y++) for(x=0;x<G;x++){ var sm=0, ct=0; for(var dy=-1;dy<=1;dy++) for(var dx=-1;dx<=1;dx++){ var xx=x+dx, yy=y+dy; if(xx>=0&&yy>=0&&xx<G&&yy<G){ sm+=L[yy*G+xx]; ct++; } } M[y*G+x]=sm/ct; } L=M; }
+    var x0=Math.max(0,Math.ceil(ox)), x1=Math.min(G,Math.floor(ox+w)), y0=Math.max(0,Math.ceil(oy)), y1=Math.min(G,Math.floor(oy+h));
+    var hist=[], tot=0, sumAll=0; for(i=0;i<256;i++) hist.push(0);
+    for(y=y0;y<y1;y++) for(x=x0;x<x1;x++){ var v=Math.max(0,Math.min(255,Math.round(L[y*G+x]))); hist[v]++; tot++; sumAll+=v; }
+    if(!tot){ cb(null,'L’immagine è vuota.'); return; }
+    var sB=0, wB=0, best=-1, thr=128; for(i=0;i<256;i++){ wB+=hist[i]; if(!wB) continue; var wF=tot-wB; if(!wF) break; sB+=i*hist[i]; var mB=sB/wB, mF=(sumAll-sB)/wF, vv=wB*wF*(mB-mF)*(mB-mF); if(vv>best){ best=vv; thr=i; } }
+    thr=Math.max(0,Math.min(255,thr+(+opt.bias||0)));
+    var on=new Uint8Array(N), area=0; for(y=y0;y<y1;y++) for(x=x0;x<x1;x++){ var dark=L[y*G+x]<=thr; if(opt.inv?!dark:dark){ on[y*G+x]=1; area++; } }
+    var P=AUTODET[opt.det]||AUTODET['2'];
+    // zone (4 vicini)
+    var lab=new Int32Array(N).fill(-1), zones=[];
+    for(var p0=0;p0<N;p0++){ if(!on[p0]||lab[p0]>=0) continue; var id=zones.length, st=[p0], n=0; lab[p0]=id;
+      while(st.length){ var q=st.pop(), qx=q%G, qy=(q/G)|0; n++;
+        if(qx>0 && on[q-1] && lab[q-1]<0){ lab[q-1]=id; st.push(q-1); } if(qx<G-1 && on[q+1] && lab[q+1]<0){ lab[q+1]=id; st.push(q+1); }
+        if(qy>0 && on[q-G] && lab[q-G]<0){ lab[q-G]=id; st.push(q-G); } if(qy<G-1 && on[q+G] && lab[q+G]<0){ lab[q+G]=id; st.push(q+G); } }
+      zones.push({ id:id, n:n }); }
+    var A=tot; zones=zones.filter(function(z){ return z.n>=P.minA*A; }).sort(function(a,b){ return b.n-a.n; }).slice(0,P.K);
+    // bordi di una zona: lati dei quadratini fra dentro e fuori, concatenati in giri chiusi
+    function loops(id){ var nxt={}, key=function(a,b){ return a*(G+2)+b; };
+      function add(ax,ay,bx,by){ var k=key(ax,ay); (nxt[k]=nxt[k]||[]).push([bx,by]); }
+      for(var yy=0;yy<G;yy++) for(var xx=0;xx<G;xx++){ var pp=yy*G+xx; if(lab[pp]!==id) continue;
+        var up=yy>0 && lab[pp-G]===id, dn=yy<G-1 && lab[pp+G]===id, lf=xx>0 && lab[pp-1]===id, rt=xx<G-1 && lab[pp+1]===id;
+        if(!up) add(xx+1,yy,xx,yy); if(!lf) add(xx,yy,xx,yy+1); if(!dn) add(xx,yy+1,xx+1,yy+1); if(!rt) add(xx+1,yy+1,xx+1,yy); }
+      var out=[];
+      Object.keys(nxt).forEach(function(k0){ var safe=0; while(nxt[k0] && nxt[k0].length && safe++<100000){ var sx=Math.floor(+k0/(G+2)), sy=+k0%(G+2), cur=[sx,sy], loop=[cur], guard=0;
+          while(guard++<8*N){ var kk=key(cur[0],cur[1]), lst=nxt[kk]; if(!lst||!lst.length) break; var nx=lst.pop(); cur=nx; if(cur[0]===sx && cur[1]===sy) break; loop.push(cur); }
+          if(guard>=8*N) break;
+          if(loop.length>=4) out.push(loop); } });
+      return out; }
+    function areaOf(a){ var s2=0; for(var j=0;j<a.length;j++){ var u=a[j], v2=a[(j+1)%a.length]; s2+=u[0]*v2[1]-v2[0]*u[1]; } return Math.abs(s2)/2; }
+    function smooth(a,wn){ if(wn<1) return a; var n2=a.length, o=[]; for(var j=0;j<n2;j++){ var sx2=0, sy2=0; for(var k=-wn;k<=wn;k++){ var u=a[(j+k+n2)%n2]; sx2+=u[0]; sy2+=u[1]; } o.push([sx2/(2*wn+1), sy2/(2*wn+1)]); } return o; }
+    function rdp(a,eps){ if(a.length<3) return a.slice(); var keep=new Uint8Array(a.length); keep[0]=keep[a.length-1]=1; var stk=[[0,a.length-1]];
+      while(stk.length){ var se=stk.pop(), s0=se[0], e0=se[1], dm=0, di=-1, A0=a[s0], B0=a[e0], vx=B0[0]-A0[0], vy=B0[1]-A0[1], ln=Math.hypot(vx,vy)||1e-9;
+        for(var j=s0+1;j<e0;j++){ var dd=Math.abs(vx*(A0[1]-a[j][1])-(A0[0]-a[j][0])*vy)/ln; if(dd>dm){ dm=dd; di=j; } }
+        if(dm>eps && di>0){ keep[di]=1; stk.push([s0,di]); stk.push([di,e0]); } }
+      return a.filter(function(_,j){ return keep[j]; }); }
+    var k1=1000/G, strokes=[];
+    zones.forEach(function(z){ var ls=loops(z.id).map(function(l){ return { l:l, a:areaOf(l) }; }).sort(function(a,b){ return b.a-a.a; });
+      ls.forEach(function(o,j){ if(j>0 && (!P.holes || o.a<P.holes*A)) return;
+        if(j>0 && o.a>0.6*ls[0].a) return; // figura fatta di una linea sottile: il bordo interno ripeterebbe quello esterno
+        var sm2=smooth(o.l,P.win), half=Math.floor(sm2.length/2), r1=rdp(sm2.slice(0,half+1),P.eps), r2=rdp(sm2.slice(half),P.eps);
+        var pts=r1.concat(r2.slice(1)); pts=pts.map(function(u){ return [Math.round(Math.max(0,Math.min(1000,u[0]*k1))), Math.round(Math.max(0,Math.min(1000,u[1]*k1)))]; });
+        if(pts.length>=3){ pts.push(pts[0].slice()); strokes.push(pts); } }); });
+    cb(strokes, null, { thr:thr, cover:area/A, zones:zones.length });
+  }catch(e){ cb(null,'Non sono riuscita a ricavare il contorno da questa immagine.'); } };
+  im.src=url; }
+// 3.55: LINEE DEL DISEGNO, PUNTI SUGLI ANGOLI. Per disegni, incisioni e opere: invece dei bordi delle zone scure si
+// cercano le LINEE (nei disegni i tratti più scuri dei dintorni; nelle foto e nei dipinti i bordi, dove la luce
+// cambia di colpo), si assottigliano a un quadratino (Zhang-Suen) e si seguono. I punti vanno sugli angoli: la linea
+// si semplifica (Ramer-Douglas-Peucker) quanto basta per avere il numero di puntini scelto; dove è dritta ne bastano
+// due, nei particolari si infittiscono. Le parti si ordinano in modo che la successiva cominci vicino alla precedente.
+// distanza minima fra due numeri non consecutivi, in unità del foglio (1000): con più punti i numeri sono più piccoli
+function ptLim(n, big){ return big ? 40 : (n>300 ? 18 : n>120 ? 22 : 28); }
+var LINDET={ '1':{ C:20, q:0.06, minL:80, maxP:20 }, '2':{ C:14, q:0.10, minL:40, maxP:50 }, '3':{ C:9, q:0.15, minL:20, maxP:120 }, '4':{ C:6, q:0.20, minL:12, maxP:300 } };
+function rdpO(a,eps){ if(a.length<3) return a.slice(); var keep=new Uint8Array(a.length); keep[0]=keep[a.length-1]=1; var stk=[[0,a.length-1]];
+  while(stk.length){ var se=stk.pop(), s0=se[0], e0=se[1], dm=0, di=-1, A0=a[s0], B0=a[e0], vx=B0[0]-A0[0], vy=B0[1]-A0[1], ln=Math.hypot(vx,vy);
+    for(var j=s0+1;j<e0;j++){ var dd= ln ? Math.abs(vx*(A0[1]-a[j][1])-(A0[0]-a[j][0])*vy)/ln : Math.hypot(a[j][0]-A0[0],a[j][1]-A0[1]); if(dd>dm){ dm=dd; di=j; } }
+    if(dm>eps && di>0){ keep[di]=1; stk.push([s0,di]); stk.push([di,e0]); } }
+  return a.filter(function(_,j){ return keep[j]; }); }
+function isClosed(st){ return st.length>3 && Math.hypot(st[0][0]-st[st.length-1][0],st[0][1]-st[st.length-1][1])<20; }
+var VTXGAP=22; // distanza minima fra due punti consecutivi; la imposta vtxPts secondo il numero dei punti
+function vtxRun(fig, eps){ var out=[];
+  fig.forEach(function(st){ if(st.length<2) return; var cl=isClosed(st), r;
+    if(cl){ var h=Math.floor(st.length/2); r=rdpO(st.slice(0,h+1),eps).concat(rdpO(st.slice(h),eps).slice(1)); } else r=rdpO(st,eps);
+    var q=[r[0]]; for(var i=1;i<r.length;i++){ var u=q[q.length-1]; if(Math.hypot(r[i][0]-u[0],r[i][1]-u[1])>=VTXGAP) q.push(r[i]); else if(i===r.length-1 && !cl && q.length>1) q[q.length-1]=r[i]; }
+    if(cl && q.length>3 && Math.hypot(q[0][0]-q[q.length-1][0],q[0][1]-q[q.length-1][1])<VTXGAP) q.pop();
+    if(q.length>=2) out.push({ p:q, closed:cl && q.length>=3 }); });
+  return out; }
+function vtxCount(o){ return o.reduce(function(s,x){ return s+x.p.length; },0); }
+// Se due numeri non vicini sulla linea finiscono troppo vicini sul foglio (a una distanza minore di quella che
+// «Controlla» segnala), si toglie uno dei due punti, finché non ce ne sono più. Ogni parte tiene almeno 2 punti (3 se chiusa).
+function vtxSpace(o, lim){ var P=[]; o.forEach(function(sx,k){ sx.p.forEach(function(u,j){ P.push({u:u,k:k,j:j}); }); });
+  var cnt=o.map(function(sx){ return sx.p.length; }), dead=new Uint8Array(P.length), guard=0;
+  function nb(a,b){ var A=P[a], B=P[b]; if(A.k!==B.k) return false; if(Math.abs(A.j-B.j)===1) return true;
+    if(o[A.k].closed){ var J=[], q; for(q=0;q<P.length;q++) if(!dead[q] && P[q].k===A.k) J.push(q); return (a===J[0]&&b===J[J.length-1])||(b===J[0]&&a===J[J.length-1]); } return false; }
+  // quanto cambierebbe la figura togliendo il punto q: distanza dalla retta fra il punto prima e quello dopo
+  // (per l'estremo di una linea aperta, il pezzo di linea che si perderebbe)
+  function cost(q){ var k=P[q].k, J=[], r; for(r=0;r<P.length;r++) if(!dead[r] && P[r].k===k) J.push(r);
+    var x=J.indexOf(q), L=J.length, A, B, U=P[q].u;
+    if(o[k].closed){ A=P[J[(x-1+L)%L]].u; B=P[J[(x+1)%L]].u; }
+    else { if(x===0) return Math.hypot(U[0]-P[J[1]].u[0],U[1]-P[J[1]].u[1]); if(x===L-1) return Math.hypot(U[0]-P[J[L-2]].u[0],U[1]-P[J[L-2]].u[1]); A=P[J[x-1]].u; B=P[J[x+1]].u; }
+    var vx=B[0]-A[0], vy=B[1]-A[1], ln=Math.hypot(vx,vy); return ln ? Math.abs(vx*(A[1]-U[1])-(A[0]-U[0])*vy)/ln : Math.hypot(U[0]-A[0],U[1]-A[1]); }
+  var go=true; while(go && guard++<2000){ go=false; var alive=[], i, j; for(i=0;i<P.length;i++) if(!dead[i]) alive.push(i);
+    outer: for(i=0;i<alive.length;i++) for(j=i+2;j<alive.length;j++){ if(i===0 && j===alive.length-1) continue; var a=alive[i], b=alive[j];
+      if(P[a].k===P[b].k && o[P[a].k].closed && nb(a,b)) continue;
+      if(Math.hypot(P[a].u[0]-P[b].u[0],P[a].u[1]-P[b].u[1])>=lim) continue;
+      var okb=cnt[P[b].k]>(o[P[b].k].closed?3:2), oka=cnt[P[a].k]>(o[P[a].k].closed?3:2), v;
+      if(!oka && !okb) continue;
+      v = (okb && (!oka || cost(b)<=cost(a))) ? b : a;   // si toglie il punto che cambia meno la forma
+      dead[v]=1; cnt[P[v].k]--; go=true; break outer; } }
+  return o.map(function(sx,k){ return { p:P.filter(function(x,q){ return x.k===k && !dead[q]; }).map(function(x){ return x.u; }), closed:sx.closed }; }); }
+function vtxPts(fig, n, lim){ var m=n, o=null, c, best=null, bc=-1; VTXGAP=(lim||28)>=40 ? 44 : Math.round(0.8*(lim||28));
+  // la pulizia toglie alcuni punti: si chiede un po' di più finché il numero finale si avvicina a quello scelto
+  for(var it=0;it<6;it++){ o=vtxSpace(vtxPts0(fig, m), lim||28); c=vtxCount(o);
+    if(c<=n && c>bc){ best=o; bc=c; } if(c>=n || m>=4*n) break; m+=Math.max(1,n-c); }
+  return best || o; }
+function vtxPts0(fig, n){ var lo=0.3, hi=300, best=null;
+  for(var it=0;it<28;it++){ var mid=Math.sqrt(lo*hi), o=vtxRun(fig,mid); if(vtxCount(o)>n) lo=mid; else { hi=mid; best=o; } }
+  return best || vtxRun(fig,hi); }
+function lineFig(url, opt, cb){ var im=new Image();
+  im.onerror=function(){ cb(null,'Non riesco a leggere questa immagine.'); };
+  im.onload=function(){ try{
+    var G=400, N=G*G, c=document.createElement('canvas'); c.width=c.height=G; var g=c.getContext('2d');
+    g.fillStyle='#ffffff'; g.fillRect(0,0,G,G);
+    var s=Math.min(G/im.width,G/im.height), w=im.width*s, h=im.height*s, ox=(G-w)/2, oy=(G-h)/2; g.drawImage(im,ox,oy,w,h);
+    var D=g.getImageData(0,0,G,G).data, L=new Float32Array(N), i, x, y;
+    for(i=0;i<N;i++) L[i]=0.299*D[4*i]+0.587*D[4*i+1]+0.114*D[4*i+2];
+    function blur(A){ var M=new Float32Array(N); for(var yy=0;yy<G;yy++) for(var xx=0;xx<G;xx++){ var sm=0, ct=0; for(var dy=-1;dy<=1;dy++) for(var dx=-1;dx<=1;dx++){ var a=xx+dx, b=yy+dy; if(a>=0&&b>=0&&a<G&&b<G){ sm+=A[b*G+a]; ct++; } } M[yy*G+xx]=sm/ct; } return M; }
+    var x0=Math.max(1,Math.ceil(ox)), x1=Math.min(G-1,Math.floor(ox+w)), y0=Math.max(1,Math.ceil(oy)), y1=Math.min(G-1,Math.floor(oy+h));
+    var P=LINDET[opt.det]||LINDET['2'], on=new Uint8Array(N), B=blur(L);
+    if(opt.kind==='foto'){ var B2=blur(B), mag=new Float32Array(N), vals=[];
+      for(y=y0+1;y<y1-1;y++) for(x=x0+1;x<x1-1;x++){ var p=y*G+x, gx=B2[p-G+1]+2*B2[p+1]+B2[p+G+1]-B2[p-G-1]-2*B2[p-1]-B2[p+G-1], gy=B2[p+G-1]+2*B2[p+G]+B2[p+G+1]-B2[p-G-1]-2*B2[p-G]-B2[p-G+1]; mag[p]=Math.hypot(gx,gy); vals.push(mag[p]); }
+      if(!vals.length){ cb(null,'L’immagine è vuota.'); return; }
+      vals.sort(function(a,b){ return a-b; }); var thr=vals[Math.floor(vals.length*(1-P.q))]*(1-(+opt.bias||0)/150);
+      for(y=y0+4;y<y1-4;y++) for(x=x0+4;x<x1-4;x++){ var pp=y*G+x; if(mag[pp]>=thr && mag[pp]>8) on[pp]=1; } }
+    else { var I=new Float64Array((G+1)*(G+1)); for(y=0;y<G;y++){ var row=0; for(x=0;x<G;x++){ row+=B[y*G+x]; I[(y+1)*(G+1)+x+1]=I[y*(G+1)+x+1]+row; } }
+      var R=7, C=P.C-(+opt.bias||0)/3;
+      for(y=y0+3;y<y1-3;y++) for(x=x0+3;x<x1-3;x++){ var ax=Math.max(x0,x-R), ay=Math.max(y0,y-R), bx=Math.min(x1,x+R+1), by=Math.min(y1,y+R+1), area=(bx-ax)*(by-ay), mean=(I[by*(G+1)+bx]-I[ay*(G+1)+bx]-I[by*(G+1)+ax]+I[ay*(G+1)+ax])/area, v=B[y*G+x];
+        if(opt.inv ? (v>mean+C && v>40) : (v<mean-C && v<215)) on[y*G+x]=1; } }
+    // assottiglia (Zhang-Suen)
+    var ch=true, guard=0, del=[]; function at(xx,yy){ return (xx>=0&&yy>=0&&xx<G&&yy<G) ? on[yy*G+xx] : 0; }
+    while(ch && guard++<60){ ch=false;
+      for(var sub=0;sub<2;sub++){ del.length=0;
+        for(y=1;y<G-1;y++) for(x=1;x<G-1;x++){ if(!on[y*G+x]) continue;
+          var p2=at(x,y-1), p3=at(x+1,y-1), p4=at(x+1,y), p5=at(x+1,y+1), p6=at(x,y+1), p7=at(x-1,y+1), p8=at(x-1,y), p9=at(x-1,y-1);
+          var Bn=p2+p3+p4+p5+p6+p7+p8+p9; if(Bn<2||Bn>6) continue;
+          var Af=(!p2&&p3)+(!p3&&p4)+(!p4&&p5)+(!p5&&p6)+(!p6&&p7)+(!p7&&p8)+(!p8&&p9)+(!p9&&p2); if(Af!==1) continue;
+          if(sub===0 ? (p2*p4*p6===0 && p4*p6*p8===0) : (p2*p4*p8===0 && p2*p6*p8===0)) del.push(y*G+x); }
+        if(del.length){ ch=true; del.forEach(function(q){ on[q]=0; }); } } }
+    // segui le linee: prima dagli estremi, poi gli anelli
+    var vis=new Uint8Array(N), N4=[[1,0],[-1,0],[0,1],[0,-1]], N8=[[1,1],[1,-1],[-1,1],[-1,-1]];
+    function deg(p){ var xx=p%G, yy=(p/G)|0, n=0; N4.concat(N8).forEach(function(d){ if(at(xx+d[0],yy+d[1])) n++; }); return n; }
+    function next(p){ var xx=p%G, yy=(p/G)|0, k, q; for(k=0;k<4;k++){ q=(yy+N4[k][1])*G+xx+N4[k][0]; if(at(xx+N4[k][0],yy+N4[k][1]) && !vis[q]) return q; } for(k=0;k<4;k++){ q=(yy+N8[k][1])*G+xx+N8[k][0]; if(at(xx+N8[k][0],yy+N8[k][1]) && !vis[q]) return q; } return -1; }
+    var ends=[], rest=[]; for(i=0;i<N;i++) if(on[i]) (deg(i)===1?ends:rest).push(i);
+    var k1=1000/G, polys=[];
+    ends.concat(rest).forEach(function(s0){ if(vis[s0]) return; var line=[s0], cur=s0; vis[s0]=1;
+      while(true){ var nx=next(cur); if(nx<0) break; vis[nx]=1; line.push(nx); cur=nx; }
+      var pts=line.map(function(q){ return [(q%G+0.5)*k1, (((q/G)|0)+0.5)*k1]; });
+      var e=pts[pts.length-1]; if(pts.length>8 && Math.hypot(e[0]-pts[0][0],e[1]-pts[0][1])<=1.5*k1*1.5) pts.push(pts[0].slice());
+      var Ln=0; for(var j=1;j<pts.length;j++) Ln+=Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1]);
+      if(Ln>=P.minL) polys.push({ p:rdpO(pts,1.2).map(function(u){ return [Math.round(Math.max(0,Math.min(1000,u[0]))),Math.round(Math.max(0,Math.min(1000,u[1])))]; }), L:Ln }); });
+    if(!polys.length){ cb(null,'Non ho trovato linee abbastanza lunghe.'); return; }
+    polys.sort(function(a,b){ return b.L-a.L; }); polys=polys.slice(0,P.maxP);
+    // ordine: dalla linea più vicina all'angolo in alto a sinistra, poi ogni volta la più vicina alla fine della precedente
+    var left=polys.map(function(o){ return o.p; }), out=[], end=[0,0];
+    while(left.length){ var bi=0, bd=1e18, rev=false;
+      left.forEach(function(st,j){ var d1=Math.hypot(st[0][0]-end[0],st[0][1]-end[1]), d2=Math.hypot(st[st.length-1][0]-end[0],st[st.length-1][1]-end[1]); if(d1<bd){ bd=d1; bi=j; rev=false; } if(!isClosed(st) && d2<bd){ bd=d2; bi=j; rev=true; } });
+      var st=left.splice(bi,1)[0]; if(rev) st=st.slice().reverse();
+      // se comincia dove finiva la precedente, è la stessa linea: niente matita alzata e niente numeri doppi
+      if(out.length && bd<16 && !isClosed(out[out.length-1]) && !isClosed(st)) out[out.length-1]=out[out.length-1].concat(st.slice(1)); else out.push(st);
+      end=st[st.length-1]; }
+    cb(out, null, { parts:out.length }); }catch(e){ cb(null,'Non sono riuscita a trovare le linee in questa immagine.'); } };
+  im.src=url; }
+function autoHTML(){ return '<div class="sub"><h4>Contorno automatico</h4><p class="evidence">Con una foto, un disegno o un’opera sotto il foglio, l’app può trovare da sola la figura. «Le linee del disegno» funziona meglio con disegni e incisioni: i punti vanno sugli angoli, come nei libri di unisci i puntini. «Il contorno delle sagome» segue i bordi delle parti scure.</p>'+
+  '<p class="label">Che cosa ricavare</p>'+seg('s-amode',[['zone','Il contorno delle sagome'],['linee','Le linee del disegno, punti sugli angoli']],AUTOPT.mode)+
+  '<div id="a-kind"><p class="label">Tipo di immagine</p>'+seg('s-kind',[['disegno','Disegno o incisione'],['foto','Foto o dipinto']],AUTOPT.kind)+'</div>'+
+  '<p class="label">Dettaglio</p>'+seg('s-det',[['1','Essenziale'],['2','Medio'],['3','Ricco']],AUTOPT.det)+
+  '<div class="row"><button class="btn primary" id="b-auto">Ricava il contorno dall’immagine</button></div>'+
+  '<label class="check"><input type="checkbox" id="c-inv"'+(AUTOPT.inv?' checked':'')+'> La figura è chiara su fondo scuro</label>'+
+  '<label class="label" for="r-bias">Quanto scuro deve essere ciò che conta: <b id="bias-lab"></b></label><input type="range" id="r-bias" min="-60" max="60" step="5">'+
+  '<div id="auto-msg" aria-live="polite"></div>'+
+  '<details class="imgsrc"><summary>Prendere un’opera da un museo</summary>'+((typeof ColoraView!=='undefined' && ColoraView.sources)?ColoraView.sources(true,'puntini'):'')+'</details></div>'; }
 var T=TOOLS.puntini={
   id:'puntini', title:'Unisci i puntini', defTitle:'Unisci i puntini', ev:'plausibile',
-  intro:'Prima disegni la figura, anche complessa, a mano libera, con linee dritte o ricalcando una foto messa sotto. Poi scegli quanti puntini vuoi: l’app li distribuisce lungo il contorno, tiene gli spigoli e li numera. Alla stampa restano solo i punti e i numeri.',
-  steps:['Se vuoi ricalcare, carica una foto: resta leggera sotto il foglio e non viene stampata.','Disegna il contorno: a mano libera o con linee dritte. Ogni tratto staccato diventa una parte nuova.','Passa a 2. Metti i puntini e scegli quanti: 15 per i più piccoli, fino a 300 per una sfida.','Sposta o togli i punti che non ti convincono.','Dove la matita va alzata, il numero ha una stellina.'],
+  intro:'Prima disegni la figura, anche complessa, a mano libera, con linee dritte o ricalcando una foto messa sotto; oppure lasci che l’app ricavi da sola il contorno da una foto, da un disegno o da un’opera d’arte libera da diritti. Poi scegli quanti puntini vuoi: l’app li distribuisce lungo il contorno, tiene gli spigoli e li numera. Alla stampa restano solo i punti e i numeri.',
+  steps:['Se vuoi ricalcare, carica una foto: resta leggera sotto il foglio e non viene stampata.','Disegna il contorno: a mano libera o con linee dritte. Ogni tratto staccato diventa una parte nuova. Oppure premi «Ricava il contorno dall’immagine» e scegli quanto dettaglio vuoi.','Passa a 2. Metti i puntini e scegli quanti: 15 per i più piccoli, fino a 500 per una grande sfida.','Sposta o togli i punti che non ti convincono.','Dove la matita va alzata, il numero ha una stellina.'],
   init:function(){ var d={ phase:'figura', fig:[[[300,800],[300,450],[500,250],[700,450],[700,800],[300,800]],[[360,500],[440,500],[440,580],[360,580],[360,500]]], photo:null, op:0.45, pen:'dritta', n:30, pts:[], breaks:[], big:true, mode:'sposta', sel:null }; T.make(d); return d; },
-  make:function(d){ var L=d.fig.map(len), tot=L.reduce(function(a,b){ return a+b; },0)||1, pts=[], br=[], cl=[];
+  make:function(d){ if(d.vtx){ var o=vtxPts(d.fig, d.n, ptLim(d.n, d.big)), pv=[], bv=[], cv=[]; o.forEach(function(sx){ if(pv.length) bv.push(pv.length); if(sx.closed) cv.push(pv.length); pv=pv.concat(sx.p.map(function(u){ return [Math.round(u[0]),Math.round(u[1])]; })); }); d.pts=pv; d.breaks=bv; d.closes=cv; d.sel=null; return; }
+    var L=d.fig.map(len), tot=L.reduce(function(a,b){ return a+b; },0)||1, pts=[], br=[], cl=[];
     d.fig.forEach(function(st,i){ if(st.length<2) return; var k=Math.max(2,Math.round(d.n*L[i]/tot)); if(pts.length) br.push(pts.length); var r=resample(st,k); var closed=Math.hypot(st[0][0]-st[st.length-1][0],st[0][1]-st[st.length-1][1])<20; if(closed && r.length>3){ r.pop(); cl.push(pts.length); } pts=pts.concat(r); });
     d.pts=pts; d.breaks=br; d.closes=cl; d.sel=null; },
   side:function(ctx){ var d=ctx.d;
     return '<div class="panel"><h3>A che punto sei</h3>'+seg('s-phase',[['figura','1. Disegna la figura'],['punti','2. Metti i puntini']],d.phase)+'</div>'+
       '<div class="panel" id="pf-fig"><h3>Figura</h3>'+seg('s-pen',[['libera','Mano libera'],['dritta','Linee dritte']],d.pen)+'<p class="evidence">Con Linee dritte: tocca un punto dopo l’altro; tocca di nuovo l’ultimo punto per staccare la matita.</p>'+
-      '<div class="row"><label class="btn" for="f-photo">Metti una foto sotto</label><input type="file" id="f-photo" accept="image/*" hidden><button class="btn" id="b-nophoto">Togli la foto</button><button class="btn" id="b-clrfig">Cancella la figura</button></div><label class="label" for="r-op">Trasparenza della foto</label><input type="range" id="r-op" min="0.1" max="0.9" step="0.05"></div>'+
-      '<div class="panel" id="pf-pts"><h3>Puntini</h3><label class="label" for="r-n">Quanti puntini: <b id="n-lab"></b></label><input type="range" id="r-n" min="8" max="300" step="1"><div class="row"><button class="btn primary" id="b-make">Distribuisci i puntini</button></div>'+
-      seg('s-mode',[['sposta','Sposta un punto'],['togli','Togli un punto']],d.mode)+'<label class="check"><input type="checkbox" id="c-big"'+(d.big?' checked':'')+'> Numeri grandi</label></div>'; },
-  syncSide:function(ctx){ var d=ctx.d; setSeg('s-phase',d.phase); setSeg('s-pen',d.pen); setSeg('s-mode',d.mode); $('r-n').value=d.n; $('n-lab').textContent=d.n; $('r-op').value=d.op; $('pf-fig').hidden=d.phase!=='figura'; $('pf-pts').hidden=d.phase!=='punti'; },
+      '<div class="row"><label class="btn" for="f-photo">Metti una foto sotto</label><input type="file" id="f-photo" accept="image/*" hidden><button class="btn" id="b-nophoto">Togli la foto</button><button class="btn" id="b-clrfig">Cancella la figura</button><button class="btn" id="b-pex">Usa l’orso di Leonardo</button></div><label class="label" for="r-op">Trasparenza della foto</label><input type="range" id="r-op" min="0.1" max="0.9" step="0.05">'+autoHTML()+'</div>'+
+      '<div class="panel" id="pf-pts"><h3>Puntini</h3><label class="label" for="r-n">Quanti puntini: <b id="n-lab"></b></label><input type="range" id="r-n" min="8" max="500" step="1"><div class="row"><button class="btn primary" id="b-make">Distribuisci i puntini</button></div>'+
+      seg('s-mode',[['sposta','Sposta un punto'],['togli','Togli un punto']],d.mode)+'<label class="check"><input type="checkbox" id="c-vtx"'+(d.vtx?' checked':'')+'> Punti sugli angoli: dove la linea è dritta ne bastano pochi</label><label class="check"><input type="checkbox" id="c-big"'+(d.big?' checked':'')+'> Numeri grandi</label><div class="row"><button class="btn primary" id="b-pplay">Gioca sullo schermo</button></div><p class="evidence">Unisci i puntini toccandoli in ordine, qui sul telefono o sul computer. Per mandarlo a qualcuno usa «Crea il link da giocare».</p></div>'; },
+  syncSide:function(ctx){ var d=ctx.d; setSeg('s-phase',d.phase); setSeg('s-pen',d.pen); setSeg('s-mode',d.mode); $('r-n').value=d.n; $('n-lab').textContent=d.n; $('r-op').value=d.op; $('pf-fig').hidden=d.phase!=='figura'; $('pf-pts').hidden=d.phase!=='punti'; if($('c-vtx')) $('c-vtx').checked=!!d.vtx; },
   bind:function(ctx){ var d=ctx.d, cur=null, drag=null, line=null;
     T.syncSide(ctx);
     onSeg('s-phase', function(v){ ctx.change(function(){ d.phase=v; if(v==='punti' && !d.pts.length) T.make(d); line=null; }); T.syncSide(ctx); });
@@ -9460,8 +9642,34 @@ var T=TOOLS.puntini={
     $('b-make').onclick=function(){ ctx.change(function(){ T.make(d); }); };
     $('r-op').oninput=function(e){ d.op=+e.target.value; ctx.quiet(function(){}); };
     $('c-big').onchange=function(e){ ctx.change(function(){ d.big=e.target.checked; }); };
+    $('c-vtx').onchange=function(e){ ctx.change(function(){ d.vtx=e.target.checked; T.make(d); }); };
+    $('b-pplay').onclick=function(){ var data=JSON.parse(JSON.stringify(d)); T.play.pack(data); var ft=$('f-title'); data.title=ft?String(ft.value||'').slice(0,120):''; if(!data.title) delete data.title; if(!T.ok(data)){ toast('Servono almeno 3 puntini: passa a «2. Metti i puntini».'); return; }
+      window.__ptPic = d.photo ? { src:d.photo, k:ptSig(data) } : null; Share.encode(data).then(function(p){ location.hash='#gioca=puntini.'+p; }); };
     $('b-nophoto').onclick=function(){ ctx.change(function(){ d.photo=null; }); };
+    $('b-pex').onclick=function(){ ctx.change(function(){ d.fig=clone(PuntiniEsempio.fig); d.photo='data:image/jpeg;base64,'+CopiaEsempio.jpg; d.op=0.35; d.vtx=true; d.n=80; d.phase='punti'; T.make(d); }); T.syncSide(ctx); toast('L’orso di Leonardo è sotto il foglio, con '+d.pts.length+' puntini sugli angoli.'); };
     $('b-clrfig').onclick=function(){ ctx.change(function(){ d.fig=[]; d.pts=[]; d.breaks=[]; }); line=null; };
+    $('r-bias').value=AUTOPT.bias; $('bias-lab').textContent=AUTOPT.bias===0?'automatico':(AUTOPT.bias>0?'+'+AUTOPT.bias:AUTOPT.bias);
+    onSeg('s-det', function(v){ AUTOPT.det=v; });
+    onSeg('s-amode', function(v){ AUTOPT.mode=v; $('a-kind').hidden=v!=='linee'; });
+    onSeg('s-kind', function(v){ AUTOPT.kind=v; });
+    $('a-kind').hidden=AUTOPT.mode!=='linee';
+    $('c-inv').onchange=function(e){ AUTOPT.inv=e.target.checked; };
+    $('r-bias').oninput=function(e){ AUTOPT.bias=+e.target.value; $('bias-lab').textContent=AUTOPT.bias===0?'automatico':(AUTOPT.bias>0?'+'+AUTOPT.bias:AUTOPT.bias); };
+    $('b-auto').onclick=function(){ var msg=$('auto-msg');
+      if(!d.photo){ msg.innerHTML=warnMsg('Prima metti una foto sotto il foglio.','Usa il pulsante «Metti una foto sotto» e scegli l’immagine.'); return; }
+      msg.innerHTML='<p class="note">Sto cercando '+(AUTOPT.mode==='linee'?'le linee':'i contorni')+'…</p>';
+      if(AUTOPT.mode==='linee'){ setTimeout(function(){ lineFig(d.photo, AUTOPT, function(st, err){
+        if(!st || !st.length){ msg.innerHTML=warnMsg(err||'Non ho trovato linee.','Prova a cambiare il dettaglio, il tipo di immagine o il cursore «Quanto scuro…»; con una sagoma piena usa «Il contorno delle sagome».'); return; }
+        var sug=Math.max(8,Math.min(500,vtxCount(vtxSpace(vtxRun(st,4), d.big?40:28)))); sug=vtxCount(vtxPts(st, sug, ptLim(sug, d.big)));
+        ctx.change(function(){ d.fig=st; d.vtx=true; d.n=sug; d.pts=[]; d.breaks=[]; d.closes=[]; }); line=null;
+        var m=$('auto-msg'); if(m) m.innerHTML=okMsg('Ho trovato '+st.length+(st.length===1?' linea':' linee')+'.','Ti propongo '+sug+' puntini, messi sugli angoli. Guarda il disegno: puoi cancellarlo e riprovare con un altro dettaglio, oppure aggiungere o togliere tratti a mano. Poi passa a «2. Metti i puntini».'); }); }, 30); return; }
+      autoFig(d.photo, AUTOPT, function(st, err, info){
+        if(!st || !st.length){ msg.innerHTML=warnMsg(err||'Non ho trovato contorni abbastanza grandi.','Prova a spostare il cursore «Quanto scuro…», a cambiare il dettaglio o a segnare «La figura è chiara su fondo scuro».'); return; }
+        // quanti puntini stanno lungo questo contorno con i numeri ancora leggibili: la stessa distanza usata da Controlla (40 con i numeri grandi, 28 con i piccoli) più un margine
+        var Ltot=st.reduce(function(s,a){ return s+len(a); },0), sug=Math.max(8,Math.min(500,Math.round(Ltot/(d.big?44:32))));
+        ctx.change(function(){ d.fig=st; d.vtx=false; d.pts=[]; d.breaks=[]; d.closes=[]; d.n=sug; }); line=null;
+        var m=$('auto-msg'); if(m) m.innerHTML=(info && info.cover>0.6 ? warnMsg('La parte scura copre quasi tutta l’immagine.','Forse la figura è chiara su fondo scuro: segna la casella e riprova.') : '')+okMsg('Ho trovato '+st.length+(st.length===1?' parte':' parti')+'.','Per questo contorno ti propongo '+sug+' puntini: con molti di più i numeri si sovrappongono. Guarda il disegno: puoi cancellare la figura e riprovare con un altro dettaglio, oppure aggiungere tratti a mano. Poi passa a «2. Metti i puntini».'); });
+    };
     $('f-photo').onchange=function(e){ var f=e.target.files[0]; if(!f) return; var rd=new FileReader(); rd.onload=function(){ var im=new Image(); im.onload=function(){ var c=document.createElement('canvas'), k=Math.min(1,1000/Math.max(im.width,im.height)); c.width=im.width*k; c.height=im.height*k; c.getContext('2d').drawImage(im,0,0,c.width,c.height); var url=c.toDataURL('image/jpeg',0.75); ctx.change(function(){ d.photo=url; }); }; im.src=rd.result; }; rd.readAsDataURL(f); };
     function P(e){ var p=ctx.svgPt(e); return p ? [Math.round(Math.max(0,Math.min(1000,p.x))), Math.round(Math.max(0,Math.min(1000,p.y)))] : null; }
     function near(p, lim){ var bi=-1, bd=lim; d.pts.forEach(function(q,i){ var dd=Math.hypot(q[0]-p[0],q[1]-p[1]); if(dd<bd){ bd=dd; bi=i; } }); return bi; }
@@ -9482,28 +9690,146 @@ var T=TOOLS.puntini={
   labelPos:function(d, i, fs, r, cx, cy){ var p=d.pts[i], a=d.pts[i-1]||p, b=d.pts[i+1]||p, dx=b[0]-a[0], dy=b[1]-a[1], n=Math.hypot(dx,dy)||1, nx=-dy/n, ny=dx/n;
     if((p[0]+nx-cx)*(p[0]-cx)+(p[1]+ny-cy)*(p[1]-cy) < (p[0]-cx)*(p[0]-cx)+(p[1]-cy)*(p[1]-cy)){ nx=-nx; ny=-ny; }
     if(!(nx||ny)){ nx=0.7; ny=-0.7; } var off=r+fs*0.55; return [p[0]+nx*off, p[1]+ny*off]; },
-  svg:function(ctx, mode){ var d=ctx.d, n=d.pts.length, fs=d.big?(n>120?22:n>60?28:36):(n>120?16:n>60?20:26), r=d.big?(n>120?5:8):(n>120?4:6), s='<svg class="main" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Punti numerati da unire">';
+  svg:function(ctx, mode){ var d=ctx.d, n=d.pts.length, fs=d.big?(n>300?17:n>120?22:n>60?28:36):(n>300?13:n>120?16:n>60?20:26), r=d.big?(n>300?4:n>120?5:8):(n>300?3:n>120?4:6), s='<svg class="main" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Punti numerati da unire">';
     if(mode!=='print' && mode!=='sol' && d.photo) s+='<image href="'+d.photo+'" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" opacity="'+d.op+'"/>';
     if(d.phase==='figura' && mode==='edit'){ s+='<g fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">'+d.fig.map(function(st){ return '<polyline points="'+st.map(function(q){ return q.join(','); }).join(' ')+'"/>'; }).join('')+'</g><g id="live"></g>'; return s+'</svg>'; }
     var cx=0, cy=0; d.pts.forEach(function(p){ cx+=p[0]; cy+=p[1]; }); cx/=n||1; cy/=n||1;
     if(mode!=='print'){ var parts=[], st=0; d.breaks.concat([n]).forEach(function(b){ var pp=d.pts.slice(st,b); if((d.closes||[]).indexOf(st)>=0 && pp.length) pp.push(pp[0]); parts.push(pp); st=b; });
       s+=parts.map(function(pp){ return '<polyline points="'+pp.map(function(q){ return q.join(','); }).join(' ')+'" fill="none" stroke="'+(mode==='sol'?'var(--ink)':'var(--accent)')+'" stroke-width="'+(mode==='sol'?6:3)+'" opacity="'+(mode==='sol'?1:.45)+'" stroke-linejoin="round"/>'; }).join(''); }
-    var seen={};
-    d.pts.forEach(function(p,i){ var key=p[0]+','+p[1]; if(seen[key]!==undefined && i===n-1) return; seen[key]=i; var lp=T.labelPos(d,i,fs,r,cx,cy), brk=d.breaks.indexOf(i)>=0, sel=d.sel===i;
+    var seen={}, LP=T.labels(d, fs, r, cx, cy);
+    d.pts.forEach(function(p,i){ var key=p[0]+','+p[1]; if(seen[key]!==undefined && i===n-1) return; seen[key]=i; var lp=LP[i], brk=d.breaks.indexOf(i)>=0, sel=d.sel===i;
       s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(sel?r*2.2:r)+'" fill="'+(sel?'var(--accent)':'var(--ink)')+'"/>'+txt(lp[0], lp[1], (brk?'★':'')+(i+1), fs, {anchor:'middle', base:'central', weight:700, fill:brk?'#b3261e':'var(--ink)'}); });
     if(n) s+='<circle cx="'+d.pts[0][0]+'" cy="'+d.pts[0][1]+'" r="'+(r*2.4)+'" fill="none" stroke="var(--ok)" stroke-width="3"/>';
     return s+'</svg>'; },
   render:function(ctx){ var d=ctx.d; ctx.work.innerHTML='<div class="board paper">'+T.svg(ctx, ctx.ui.printing?'print':'edit')+'</div>'+((ctx.ui.printing && d.breaks.length)?'<p class="keyline">Unisci i punti in ordine. Quando trovi un numero con la stellina ★, alza la matita e riparti da lì.</p>':''); },
-  check:function(ctx){ var d=ctx.d, n=d.pts.length, close=[], lim=d.big?40:28;
+  check:function(ctx){ var d=ctx.d, n=d.pts.length, close=[], lim=ptLim(n, d.big);
     if(d.phase==='figura') return d.fig.length ? infoMsg('Figura con '+d.fig.length+' tratti.','Passa a 2. Metti i puntini.') : infoMsg('Disegna prima la figura.','');
     if(n<3) return infoMsg('Servono almeno 3 punti.','');
-    for(var i=0;i<n;i++) for(var j=i+2;j<n;j++){ if(i===0 && j===n-1) continue; if(Math.hypot(d.pts[i][0]-d.pts[j][0],d.pts[i][1]-d.pts[j][1])<lim) close.push((i+1)+' e '+(j+1)); }
-    var age = n<=15?'adatto ai più piccoli':n<=50?'adatto a ragazzi e adulti':n<=120?'impegnativo':'una vera sfida, per chi ha vista e mano sicure';
+    var ends={}; (d.closes||[]).forEach(function(s0){ var e0=n; d.breaks.forEach(function(b){ if(b>s0 && b<e0) e0=b; }); ends[s0]=e0-1; });
+    for(var i=0;i<n;i++) for(var j=i+2;j<n;j++){ if(i===0 && j===n-1) continue; if(ends[i]===j) continue; if(Math.hypot(d.pts[i][0]-d.pts[j][0],d.pts[i][1]-d.pts[j][1])<lim) close.push((i+1)+' e '+(j+1)); }
+    var age = n<=15?'adatto ai più piccoli':n<=50?'adatto a ragazzi e adulti':n<=120?'impegnativo':n<=300?'una vera sfida, per chi ha vista e mano sicure':'una grande sfida: stampa nitida, meglio su un foglio grande, e vista sicura';
     return (close.length?warnMsg('Alcuni numeri sono molto vicini.','Punti: '+close.slice(0,6).join(', ')+(close.length>6?' e altri':'')+'. Spostali un po’ o usa meno puntini.'):okMsg('I punti sono ben distanziati.',''))+infoMsg(n+' punti, '+(d.breaks.length+1)+(d.breaks.length?' parti':' parte')+'.',age+'.'); },
   solution:function(ctx){ return T.svg(ctx,'sol'); }
 };
+// 3.56: posizione dei numeri senza sovrapposizioni. Per ogni punto si prova prima la posizione di sempre (fuori dalla
+// linea), poi altre posizioni intorno al punto, un po' più vicine o più lontane: si sceglie la prima che non copre un
+// altro numero né un altro punto. Se nessuna va bene, si tiene quella che copre meno.
+var LABCACHE={};
+T.labels=function(d, fs, r, cx, cy){ var n=d.pts.length, P=d.pts, key=fs+'|'+r+'|'+n+'|'+(d.breaks||[]).join(',')+'|'+P.map(function(p){ return p[0]+','+p[1]; }).join(';');
+  if(LABCACHE.k===key) return LABCACHE.v;
+  var out=[], boxes=[], CELL=60, grid={};
+  function gk(x,y){ return Math.floor(x/CELL)+','+Math.floor(y/CELL); }
+  P.forEach(function(p,i){ var k=gk(p[0],p[1]); (grid[k]=grid[k]||[]).push(i); });
+  function near(x0,y0,x1,y1, fn){ for(var gx=Math.floor(x0/CELL)-1; gx<=Math.floor(x1/CELL)+1; gx++) for(var gy=Math.floor(y0/CELL)-1; gy<=Math.floor(y1/CELL)+1; gy++){ var L=grid[gx+','+gy]; if(L) for(var j=0;j<L.length;j++) fn(L[j]); } }
+  var bgrid={}; function addBox(b,i){ for(var gx=Math.floor(b[0]/CELL); gx<=Math.floor(b[2]/CELL); gx++) for(var gy=Math.floor(b[1]/CELL); gy<=Math.floor(b[3]/CELL); gy++){ var k=gx+','+gy; (bgrid[k]=bgrid[k]||[]).push(i); } }
+  function cost(b, i){ var c=0, seenB={};
+    near(b[0],b[1],b[2],b[3], function(j){ if(j===i) return; var p=P[j]; if(p[0]>b[0]-r-2 && p[0]<b[2]+r+2 && p[1]>b[1]-r-2 && p[1]<b[3]+r+2) c+=3; });
+    for(var gx=Math.floor(b[0]/CELL); gx<=Math.floor(b[2]/CELL); gx++) for(var gy=Math.floor(b[1]/CELL); gy<=Math.floor(b[3]/CELL); gy++){ var L=bgrid[gx+','+gy]; if(!L) continue;
+      for(var k=0;k<L.length;k++){ var o=boxes[L[k]]; if(seenB[L[k]]) continue; seenB[L[k]]=1; var ox=Math.min(b[2],o[2])-Math.max(b[0],o[0]), oy=Math.min(b[3],o[3])-Math.max(b[1],o[1]); if(ox>0 && oy>0) c+=2+ox*oy/((b[2]-b[0])*(b[3]-b[1])); } }
+    if(b[0]<0 || b[1]<0 || b[2]>1000 || b[3]>1000) c+=1;
+    return c; }
+  for(var i=0;i<n;i++){ var p=P[i], lab=((d.breaks||[]).indexOf(i)>=0?'★':'')+(i+1), w=lab.length*fs*0.6+2, h=fs*0.95,
+      base=T.labelPos(d,i,fs,r,cx,cy), a0=Math.atan2(base[1]-p[1], base[0]-p[0]), off=Math.hypot(base[0]-p[0], base[1]-p[1]), best=null, bc=1e9;
+    // la distanza del centro del numero dal punto dipende dalla direzione: in orizzontale il numero è più largo che alto
+    var tries=[[0,1],[Math.PI,1],[Math.PI/4,1],[-Math.PI/4,1],[3*Math.PI/4,1],[-3*Math.PI/4,1],[Math.PI/2,1],[-Math.PI/2,1],[0,1.5],[Math.PI,1.5],[Math.PI/2,1.5],[-Math.PI/2,1.5]];
+    for(var t=0;t<tries.length;t++){ var a=a0+tries[t][0], ex=Math.abs(Math.cos(a))*(w/2)+Math.abs(Math.sin(a))*(h/2), rr=(r+3+ex)*tries[t][1],
+        x=p[0]+Math.cos(a)*Math.max(off*tries[t][1], rr), y=p[1]+Math.sin(a)*Math.max(off*tries[t][1], rr), b=[x-w/2, y-h/2, x+w/2, y+h/2], c=cost(b,i);
+      if(c<bc){ bc=c; best=[x,y,b]; } if(c===0) break; }
+    boxes[i]=best[2]; addBox(best[2], i); out.push([best[0], best[1]]); }
+  LABCACHE={ k:key, v:out }; return out; };
+// 3.56: Unisci i puntini si gioca anche sullo schermo: si toccano i punti in ordine e la linea si disegna da sola.
+function ptParts(d){ var n=d.pts.length, st=[0].concat(d.breaks||[]), out=[];
+  for(var k=0;k<st.length;k++){ var a=st[k], b=k+1<st.length?st[k+1]:n; out.push({ a:a, b:b, closed:(d.closes||[]).indexOf(a)>=0 }); } return out; }
+function ptSize(d){ var n=d.pts.length; return { fs:d.big?(n>300?17:n>120?22:n>60?28:36):(n>300?13:n>120?16:n>60?20:26), r:d.big?(n>300?4:n>120?5:8):(n>300?3:n>120?4:6) }; }
+// le linee già tracciate: dal primo punto fino al punto numero «upto» (escluso); una parte chiusa si chiude quando è finita
+function ptPath(d, upto){ var s='', P=d.pts;
+  ptParts(d).forEach(function(q){ var e=Math.min(q.b, upto); if(e-q.a<2) return; s+='M'+P[q.a][0]+' '+P[q.a][1]; for(var k=q.a+1;k<e;k++) s+='L'+P[k][0]+' '+P[k][1]; if(q.closed && upto>=q.b && q.b-q.a>2) s+='Z'; });
+  return s; }
+function ptSig(d){ var n=d.pts.length, s=0; d.pts.forEach(function(p){ s+=p[0]*3+p[1]; }); return n+':'+s+':'+(d.breaks||[]).length; }
+// l'immagine da cui è nato il disegno: l'opera d'esempio, oppure la foto scelta su questo dispositivo (mai un indirizzo ricevuto con un link)
+function ptPic(d){ if(d.src==='esempio' && typeof CopiaEsempio!=='undefined') return { src:'data:image/jpeg;base64,'+CopiaEsempio.jpg, alt:CopiaEsempio.title, cap:CopiaEsempio.credit+' '+(typeof PuntiniEsempio!=='undefined'?PuntiniEsempio.note:'') };
+  var w=window.__ptPic; if(w && w.k===ptSig(d) && typeof w.src==='string' && w.src.indexOf('data:image/')===0) return { src:w.src, alt:'L’immagine di partenza', cap:'L’immagine da cui è nato il disegno.' };
+  return null; }
+function ptSVG(d, mode){ var n=d.pts.length, z=ptSize(d), fs=z.fs, r=z.r, cur=Math.max(0,Math.min(n,d.cur|0)), done=mode==='sol'||cur>=n,
+    s='<svg class="main" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(done?'Il disegno completo':'Punti numerati da unire: '+cur+' uniti su '+n)+'">',
+    path=ptPath(d, done?n:cur);
+  if(path) s+='<path d="'+path+'" fill="none" stroke="'+(done?'var(--ink)':'var(--accent)')+'" stroke-width="'+(done?(n>300?4:6):(n>300?3:5))+'" stroke-linejoin="round" stroke-linecap="round"/>';
+  if(mode==='sol') return s+'</svg>';
+  var cx=0, cy=0; d.pts.forEach(function(p){ cx+=p[0]; cy+=p[1]; }); cx/=n||1; cy/=n||1;
+  var seen={}, g='<g'+(done?' opacity=".3"':'')+'>', LP=T.labels(d, fs, r, cx, cy);
+  d.pts.forEach(function(p,i){ var key=p[0]+','+p[1]; if(seen[key]!==undefined && i===n-1) return; seen[key]=i;
+    var lp=LP[i], brk=(d.breaks||[]).indexOf(i)>=0;
+    g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="var(--ink)"/>'+txt(lp[0], lp[1], (brk?'★':'')+(i+1), fs, { anchor:'middle', base:'central', weight:700, fill:brk?'#b3261e':'var(--ink)' }); });
+  s+=g+'</g>';
+  if(!done){
+    if(cur===0) s+='<circle cx="'+d.pts[0][0]+'" cy="'+d.pts[0][1]+'" r="'+(r*2.6)+'" fill="none" stroke="var(--ok)" stroke-width="4"/>';
+    else s+='<circle cx="'+d.pts[cur-1][0]+'" cy="'+d.pts[cur-1][1]+'" r="'+(r*2.4)+'" fill="none" stroke="var(--accent)" stroke-width="4"/>';
+    if(d.flash!=null && d.pts[d.flash]) s+='<circle cx="'+d.pts[d.flash][0]+'" cy="'+d.pts[d.flash][1]+'" r="'+(r*5)+'" fill="none" stroke="var(--ok)" stroke-width="5" stroke-dasharray="10 7"/>';
+    if(d.wrong!=null && d.pts[d.wrong]) s+='<circle cx="'+d.pts[d.wrong][0]+'" cy="'+d.pts[d.wrong][1]+'" r="'+(r*2.6)+'" fill="none" stroke="#b3261e" stroke-width="4"/>'; }
+  return s+'</svg>'; }
+// l'articolo davanti al numero: «l’1», «l’8», «l’11», «l’80»…, ma «il 2», «il 13»
+function ptIl(n, cap){ var s=String(n), v=s==='1'||s==='11'||s.charAt(0)==='8'; return (v?(cap?'L’':'l’'):(cap?'Il ':'il '))+s; }
+function isInt(x){ return typeof x==='number' && isFinite(x) && Math.floor(x)===x; }
+// un foglio da giocare è coerente: da 3 a 500 punti, parti che cominciano dove devono, avanzamento dentro i limiti
+T.ok=function(d){ if(!d || !Array.isArray(d.pts)) return false; var n=d.pts.length; if(n<3 || n>500) return false;
+  for(var i=0;i<n;i++){ var p=d.pts[i]; if(!Array.isArray(p) || p.length!==2 || !isFinite(p[0]) || !isFinite(p[1]) || p[0]<-100 || p[0]>1100 || p[1]<-100 || p[1]>1100) return false; }
+  var br=d.breaks||[], cl=d.closes||[]; if(!Array.isArray(br) || !Array.isArray(cl)) return false;
+  for(i=0;i<br.length;i++) if(!isInt(br[i]) || br[i]<=0 || br[i]>=n || (i && br[i]<=br[i-1])) return false;
+  for(i=0;i<cl.length;i++) if(!isInt(cl[i]) || (cl[i]!==0 && br.indexOf(cl[i])<0)) return false;
+  if(d.cur!=null && !(isInt(d.cur) && d.cur>=0 && d.cur<=n)) return false;
+  return true; };
+// nei lavori salvati in Crea la figura può essere ancora senza puntini: lì vale il controllo di sempre
+T.okCrea=function(){ return true; };
+// dalla figura ai puntini (serve anche a Gioca); ai livelli bassi si tengono solo le linee più lunghe
+T.fromFig=function(st, lines, n, big, maxParts){ if(!st || !st.length) return null;
+  if(maxParts && st.length>maxParts){ var Ls=st.map(function(s,i){ return [len(s), i]; }).sort(function(a,b){ return b[0]-a[0]; }).slice(0,maxParts).map(function(a){ return a[1]; }).sort(function(a,b){ return a-b; }); st=Ls.map(function(i){ return st[i]; }); }
+  var d={ fig:st, n:Math.max(8,Math.min(500,n)), big:!!big, vtx:lines, pts:[], breaks:[], closes:[] };
+  try{ T.make(d); }catch(e){ return null; }
+  if(d.pts.length<3) return null;
+  return { pts:d.pts, breaks:d.breaks, closes:d.closes||[], n:d.pts.length, big:d.big }; };
+T.fromImage=function(url, opt, n, big, cb){ var lines=opt.mode!=='zone';
+  (lines?lineFig:autoFig)(url, opt, function(st, err){ if(!st || !st.length){ cb(null, err); return; } cb(T.fromFig(st, lines, n, big, opt.maxParts)); }); };
+T.play={
+  intro:'Tocca i punti in ordine, dal numero 1: la linea si disegna da sola e, alla fine, compare il disegno.',
+  steps:['Comincia dal punto 1, cerchiato in verde. Sopra il foglio c’è sempre scritto quale numero cercare.','Tocca il punto (o il suo numero vicino): se è quello giusto, la linea arriva fin lì.','Dove c’è la stellina ★ la matita si alza: la linea riparte da quel punto.','Con tanti puntini ingrandisci il foglio con la lente e spostati con «Sposta».'],
+  prepare:function(d){ var n=(d.pts||[]).length; if(!isInt(d.cur) || d.cur<0 || d.cur>n) d.cur=0; d.wrong=null; d.flash=null; d.errs=d.errs|0; if(d.n==null) d.n=n; d.big=!!d.big; },
+  pack:function(d){ var k={ pts:1, breaks:1, closes:1, n:1, big:1, title:1, dedica:1, src:1 };
+    if(d.src!=='esempio') delete d.src;
+    Object.keys(d).forEach(function(x){ if(!k[x]) delete d[x]; }); d.closes=d.closes||[]; d.breaks=d.breaks||[]; d.n=(d.pts||[]).length; d.big=!!d.big; },
+  side:function(ctx){ var d=ctx.d; return '<div class="panel"><h3>Numeri</h3><label class="check"><input type="checkbox" id="c-pbig"'+(d.big?' checked':'')+'> Numeri grandi</label><p class="evidence">Puoi toccare il punto o il suo numero: basta esserci vicino. Se tocchi il numero sbagliato, l’app te lo dice e non succede niente.</p></div>'; },
+  bind:function(ctx){ var d=ctx.d;
+    $('c-pbig').onchange=function(e){ ctx.quiet(function(){ d.big=e.target.checked; }); };
+    ctx.work.addEventListener('click', function(e){ var n=d.pts.length, cur=d.cur|0; if(cur>=n || ctx.ui.printing || ctx.ui.solOn) return;
+      var svg=e.target.closest && e.target.closest('svg.main'); if(!svg) return;
+      var p=ctx.svgPt(e); if(!p) return; var m=svg.getScreenCTM(), sc=m?Math.hypot(m.a,m.b):1, tol=Math.max(8,(ctx.tremor?42:26)/(sc||1));
+      var q=d.pts[cur], u, bj=-1, bd=1e9;
+      // si accetta il punto giusto se il tocco gli è abbastanza vicino, anche quando c'è un altro punto più vicino
+      if(Math.hypot(p.x-q[0],p.y-q[1])<=tol){ ctx.change(function(){ d.cur=cur+1; d.wrong=null; d.flash=null; }); return; }
+      for(var j=0;j<n;j++){ u=d.pts[j]; var dd=Math.hypot(p.x-u[0],p.y-u[1]); if(dd<bd){ bd=dd; bj=j; } }
+      if(bd>tol) return;
+      ctx.quiet(function(){ d.wrong=bj; d.errs=(d.errs|0)+1; });
+      toast(bj<cur ? ptIl(bj+1,true)+' l’hai già unito: ora cerca '+ptIl(cur+1)+'.' : 'Questo è '+ptIl(bj+1)+': cerca '+ptIl(cur+1)+'.'); }); },
+  render:function(ctx){ var d=ctx.d, n=d.pts.length, cur=Math.max(0,Math.min(n,d.cur|0));
+    if(ctx.ui.printing){ T.render(ctx); return; }
+    var done=cur>=n, brk=cur>0 && (d.breaks||[]).indexOf(cur)>=0, head, pic='';
+    if(done){ head='<p class="keyline" role="status"><b>Il disegno è completo!</b> Hai unito tutti i '+n+' punti.</p>';
+      var im=ptPic(d); if(im) pic='<figure class="coorig"><img src="'+im.src+'" alt="'+esc(im.alt)+'"><figcaption class="evidence">'+esc(im.cap)+'</figcaption></figure>'; }
+    else head='<p class="keyline pt-next" role="status">'+(cur===0?'Comincia dal punto <b>1</b>, cerchiato in verde.':brk?'Alza la matita: ora cerca <b>★'+(cur+1)+'</b>.':'Ora cerca '+ptIl(cur+1).replace(/(\d+)$/,'<b>$1</b>')+'.')+' <span class="evidence">('+cur+' su '+n+')</span></p>';
+    ctx.work.innerHTML=head+'<div class="board paper">'+ptSVG(d,'play')+'</div>'+pic; },
+  check:function(ctx){ var d=ctx.d, n=d.pts.length, c=Math.max(0,Math.min(n,d.cur|0));
+    if(c>=n) return okMsg('Il disegno è completo!','Hai unito tutti i '+n+' punti.');
+    return infoMsg('Hai unito '+c+' punti su '+n+'.', c===0?'Comincia dal punto 1, cerchiato in verde.':'Il prossimo è '+ptIl(c+1)+((d.breaks||[]).indexOf(c)>=0?', con la stellina: alza la matita.':'.')); },
+  hint:function(d){ var n=d.pts.length, c=d.cur|0; if(c>=n) return 'Il disegno è già completo.';
+    d.cur=c+1; d.flash=c; d.wrong=null; return 'Ho unito io '+ptIl(c+1)+': è il punto con il cerchio tratteggiato.'+(c+1<n?' Ora cerca '+ptIl(c+2)+'.':''); },
+  solInPlace:{ show:'Mostra il disegno', hide:'Riprendi la partita', ask:'Vuoi vedere il disegno finito?', note:'Questo è il disegno finito. Premi «Riprendi la partita» per tornare a unire i punti: quelli già uniti restano.' },
+  solution:function(ctx){ return '<div class="board paper">'+ptSVG(ctx.d,'sol')+'</div>'; },
+  print:function(ctx){ T.render(ctx); }
+};
 })();
 
+/* 3.56: il disegno d'esempio di Unisci i puntini. Le linee sono state ricalcate punto per punto, con l'aiuto dell'IA, dal disegno di Leonardo
+   «Orso che cammina» (Metropolitan Museum, n. 1975.1.369, pubblico dominio), nelle stesse coordinate della foto sotto il foglio. */
+var PuntiniEsempio={ note:'Le linee da unire sono state ricalcate punto per punto da questo disegno, con l’aiuto dell’IA.', fig:[[[215,341],[216,335],[220,330],[225,325],[229,321],[234,318],[239,315],[245,311],[249,308],[253,306],[257,303],[261,300],[265,297],[270,293],[273,290],[277,286],[280,283],[284,279],[287,274],[291,270],[294,266],[297,262],[300,258],[303,253],[306,248],[309,243],[311,238],[314,232],[316,228],[318,223],[320,218],[323,213],[325,208],[327,203],[328,199],[330,195],[332,189],[334,184],[336,179],[338,175],[342,170],[347,166],[352,163],[358,159],[365,156],[370,156],[372,160],[373,166],[372,173],[370,180],[367,186],[366,191],[371,193],[380,193],[385,194],[390,195],[395,197],[400,198],[405,199],[410,201],[415,201],[420,201],[425,199],[429,197],[434,194],[439,191],[445,188],[449,186],[454,184],[459,182],[464,181],[469,179],[475,177],[480,175],[485,173],[490,172],[495,170],[500,168],[505,167],[510,165],[515,164],[520,163],[525,162],[530,161],[535,161],[540,160],[545,160],[550,160],[555,160],[560,161],[565,162],[570,164],[575,165],[579,168],[584,170],[589,172],[595,174],[600,175],[605,176],[609,177],[614,178],[619,179],[624,179],[630,180],[635,180],[640,181],[645,181],[650,181],[655,181],[660,180],[665,180],[670,179],[675,178],[680,178],[685,177],[690,176],[695,175],[700,175],[705,175],[710,174],[715,174],[720,174],[725,174],[730,174],[735,174],[740,174],[745,175],[750,175],[755,175],[760,176],[765,177],[770,177],[775,178],[780,179],[785,180],[790,181],[795,182],[800,183],[805,184],[810,185],[816,187],[821,188],[826,190],[831,191],[836,193],[841,195],[846,196],[850,198],[855,201],[860,203],[865,206],[869,209],[873,212],[876,215],[880,218],[884,222],[888,226],[891,230],[894,234],[897,238],[900,243],[902,247],[905,252],[907,257],[909,262],[911,268],[913,273],[915,278],[917,283],[918,288],[920,293],[921,298],[923,303],[924,308],[925,313],[926,318],[927,323],[927,328],[928,333],[929,338],[929,343],[930,348],[930,353],[930,358],[931,363],[931,368],[931,373],[931,378],[931,383],[931,388],[930,393],[929,398],[928,403],[927,408],[926,414],[925,419],[923,424],[922,428],[920,433],[918,439],[915,444],[912,449],[909,453],[907,458],[905,463],[904,468],[902,472],[901,477],[901,482],[900,487],[900,493],[900,497],[900,502],[900,507],[900,512],[900,518],[901,523],[901,528],[901,533],[902,538],[903,543],[903,549],[904,554],[905,559],[906,564],[907,569],[909,574],[910,578],[913,584],[916,589],[919,594],[922,598],[925,603],[927,608],[930,612],[932,617],[933,622],[932,628],[931,632],[929,636],[927,641],[924,646],[921,652],[918,657],[915,662],[912,666],[908,670],[905,673],[901,676],[896,678],[891,679],[885,680],[880,681],[875,681],[870,681],[865,681],[859,681],[854,681],[848,680],[843,679],[839,678],[835,676],[831,673],[828,668],[825,663],[823,658],[822,653],[822,648],[822,644],[824,639],[826,634],[828,628],[830,624],[833,620],[836,616],[840,611],[843,607],[846,602],[847,597],[848,593],[847,589],[845,584],[842,580],[839,576],[835,572],[831,567],[828,563],[825,558],[823,553],[821,549],[819,544],[817,539],[815,534],[813,529],[811,524],[809,518],[808,513],[807,508],[806,503],[805,497],[805,491],[804,485],[804,480],[803,474],[802,469],[802,464],[801,461],[800,458],[796,455],[792,459],[785,463],[781,464],[777,465],[772,466],[767,467],[762,468],[756,469],[750,470],[746,470],[741,471],[736,471],[731,472],[726,472],[721,473],[715,473],[710,473],[705,473],[700,473],[695,473],[690,473],[685,472],[680,472],[675,471],[670,471],[665,470],[660,469],[655,469],[650,468],[645,467],[639,466],[634,465],[628,464],[622,462],[617,461],[612,460],[607,459],[603,458],[600,458],[592,457],[590,463],[589,466],[589,470],[588,474],[587,479],[587,485],[587,490],[586,496],[586,502],[585,507],[585,513],[585,518],[585,523],[584,528],[584,533],[584,538],[584,543],[584,548],[584,553],[584,558],[583,563],[583,568],[583,573],[583,579],[582,584],[582,590],[582,595],[582,600],[581,605],[581,610],[581,615],[580,619],[580,623],[580,630],[581,635],[581,640],[580,644],[578,648],[575,651],[571,655],[567,658],[562,661],[556,664],[551,666],[545,668],[540,669],[536,670],[530,671],[525,672],[520,672],[515,673],[509,673],[505,673],[500,673],[493,673],[486,673],[480,673],[474,672],[469,671],[466,669],[464,665],[464,659],[466,653],[470,648],[473,645],[478,642],[483,640],[489,637],[495,635],[500,633],[506,632],[512,631],[518,630],[523,629],[528,628],[532,625],[534,621],[536,616],[537,611],[537,605],[537,599],[537,593],[537,588],[537,583],[537,578],[537,573],[536,568],[536,562],[535,558],[535,553],[534,547],[534,542],[533,537],[532,532],[531,528],[530,523],[529,518],[527,513],[526,508],[524,503],[522,498],[520,493],[518,487],[515,481],[513,476],[510,471],[507,467],[503,463],[499,460],[496,456],[492,453],[488,449],[483,445],[479,440],[475,435],[473,431],[470,426],[468,421],[466,416],[464,411],[462,405],[461,400],[460,394],[460,387],[459,381],[458,376],[457,371],[455,368],[451,367],[447,368],[442,371],[437,374],[430,375],[426,375],[421,375],[416,374],[411,373],[405,372],[400,371],[395,371],[390,370],[385,369],[379,368],[374,367],[369,367],[364,366],[360,365],[355,364],[350,364],[345,364],[340,364],[335,363],[330,363],[325,364],[320,364],[315,364],[310,364],[305,365],[300,365],[295,366],[290,367],[285,367],[280,368],[274,369],[269,371],[263,372],[258,374],[253,375],[248,375],[242,374],[237,371],[232,367],[228,363],[225,359],[221,355],[218,350],[216,345],[215,341]],[[472,450],[470,453],[468,457],[466,462],[463,467],[460,473],[458,478],[455,483],[452,488],[449,493],[446,498],[443,503],[440,508],[437,513],[434,518],[432,523],[429,528],[427,533],[424,538],[422,543],[420,548],[418,553],[416,558],[414,563],[412,568],[411,573],[410,578],[409,583],[409,589],[409,594],[409,599],[409,604],[410,608],[412,614],[414,619],[417,624],[420,628],[424,632],[429,635],[435,637],[440,638],[445,638],[451,638],[456,636],[460,633],[462,629],[462,625],[462,619],[462,614],[462,608],[462,603],[461,599],[460,594],[459,589],[458,583],[458,578],[458,573],[458,568],[459,563],[459,558],[460,553],[461,548],[462,543],[463,537],[465,532],[466,526],[468,521],[470,516],[472,511],[474,506],[477,502],[480,497],[483,493],[485,489],[488,485],[492,480],[495,475],[498,471],[500,468]],[[246,558],[246,561],[245,565],[245,570],[244,575],[244,581],[243,587],[243,593],[242,598],[242,603],[242,609],[241,615],[241,620],[241,625],[241,630],[240,635],[238,638],[234,641],[229,643],[224,643],[218,644],[212,645],[207,647],[201,649],[196,652],[190,655],[185,658],[181,661],[176,664],[171,667],[167,671],[163,674],[160,678],[156,684],[153,690],[152,697],[152,701],[156,704],[162,704],[168,705],[173,708],[179,711],[185,713],[189,713],[194,712],[199,712],[205,711],[209,711],[214,711],[219,711],[225,712],[230,712],[235,712],[240,711],[246,710],[252,708],[258,706],[263,704],[268,701],[272,698],[276,695],[280,691],[284,687],[287,683],[290,678],[292,674],[294,669],[295,664],[296,659],[298,654],[299,648],[300,643],[301,638],[302,633],[303,628],[304,623],[305,617],[306,612],[307,607],[308,603],[309,596],[310,590],[311,584],[312,579],[312,575]],[[712,475],[713,478],[714,483],[715,489],[717,495],[718,501],[720,507],[722,513],[724,518],[726,523],[728,528],[730,534],[732,539],[735,544],[737,548],[740,553],[743,558],[747,563],[750,567],[754,571],[758,575],[762,579],[765,583],[770,588],[774,593],[779,597],[782,600],[785,603]],[[512,181],[511,184],[509,188],[507,193],[505,199],[503,205],[501,210],[498,215],[495,220],[493,224],[490,229],[486,233],[483,237],[480,241],[476,245],[472,249],[467,252],[462,255],[457,258],[453,261],[449,263],[446,265]],[[548,175],[547,178],[546,182],[544,186],[542,192],[541,197],[539,203],[536,208],[534,213],[532,218],[529,223],[526,228],[523,232],[520,237],[517,242],[513,247],[510,251],[506,255],[502,260],[498,264],[494,268],[489,272],[486,276],[482,279],[480,281]],[[590,191],[589,194],[588,198],[587,203],[586,208],[585,214],[583,220],[582,226],[580,231],[578,236],[576,241],[574,246],[571,251],[569,256],[566,261],[563,266],[560,271],[557,276],[553,281],[549,286],[545,290],[541,295],[537,299],[534,302],[532,305]],[[252,381],[256,381],[260,382],[266,382],[273,383],[279,383],[285,383],[290,383],[296,382],[302,381],[307,380],[312,379],[317,378],[320,377]],[[310,305],[313,301],[320,299],[328,300],[333,303],[329,307],[322,310],[315,308],[310,305]]] };
 /* ===================== DISEGNO A MOTIVI (galleria, ricalco, strumenti) ===================== */
 (function(){
 function C(cx,cy,r){ return 'M'+(cx-r).toFixed(1)+' '+cy.toFixed(1)+'a'+r+' '+r+' 0 1 0 '+(2*r)+' 0a'+r+' '+r+' 0 1 0 '+(-2*r)+' 0'; }
@@ -9618,6 +9944,12 @@ var ColoraView=(function(){
   function sources(short, where){ var copia=where==='copia';
     var open=copia ? 'In Crea → Copia con la griglia scegli «Disegno con la griglia» e premi <b>«Scegli l’immagine»</b>' : 'In Crea → Colorare con i numeri premi <b>«Scegli l’immagine»</b>';
     var made=copia ? 'L’app la divide in quadretti, accanto a una griglia vuota.' : 'L’app la trasforma da sola in zone con i numeri.';
+    if(where==='puntini' || where==='puntini-gioca') return '<div class="howto"><ol>'+
+      '<li><b>Apri un museo</b> (si apre in una pagina nuova):'+museums()+'</li>'+
+      '<li><b>Cerca un disegno, un’incisione o una sagoma</b> segnati «Open Access» o «Public domain». I siti sono in inglese: cerca per esempio '+WORDS_COPIA+'. Al Metropolitan puoi anche scegliere, tra i filtri, «Drawings» (disegni) o «Prints» (stampe).</li>'+
+      '<li><b>Scaricalo</b> con il pulsante «Download»; se ti chiede il formato, scegli JPG.</li>'+
+      (where==='puntini-gioca' ? '<li><b>Torna qui</b> e premi «Scegli l’immagine».<br><button type="button" class="btn primary" data-pick="pg-photo">Scegli l’immagine</button></li></ol>' : '<li><b>Torna qui</b>, premi «Metti una foto sotto», scegli l’immagine e poi «Ricava il contorno dall’immagine».<br><button type="button" class="btn primary" data-pick="f-photo">Scegli l’immagine</button></li></ol>')+
+      '<p class="evidence">Vengono meglio un soggetto solo, contorni netti e fondo chiaro: un animale, un fiore, un oggetto, una testa di profilo. I dipinti pieni di sfumature danno contorni confusi: in quel caso ritocca a mano o scegli un’altra opera.</p>'+RIGHTS+'</div>';
     if(short && copia) return '<div class="howto"><ol>'+
       '<li><b>Apri un museo</b> (si apre in una pagina nuova):'+museums()+'</li>'+
       '<li><b>Cerca un disegno o un’incisione</b> segnati «Open Access» o «Public domain». I siti sono in inglese: cerca per esempio '+WORDS_COPIA+'. Al Metropolitan puoi anche scegliere, tra i filtri, «Drawings» (disegni) o «Prints» (stampe).</li>'+
@@ -10029,7 +10361,7 @@ RULES.morse={ scopo:'Leggere un messaggio scritto in codice Morse.', regole:['Og
 RULES.avventura={ scopo:'Arrivare alla fine della storia con almeno un cuore di Energia.', regole:['Si sceglie un personaggio: ognuno ha tre abilità, Forza, Astuzia e Cuore, con un valore da 0 a 3, e un oggetto.','In ogni scena c\u2019è una prova e tre modi di affrontarla, ognuno con la sua abilità e il numero da raggiungere.','Si tira un dado: dado + abilità deve arrivare almeno a quel numero.','Se non ci si riesce si perde un cuore di Energia, ma la storia va avanti lo stesso.','L\u2019oggetto del personaggio si usa una volta sola: aggiunge 1 al tiro.','Si vince arrivando al finale con almeno un cuore. Se i cuori finiscono prima, l\u2019avventura finisce: si può ricominciare con un altro personaggio.'], passi:[], crea:['In Crea scegli la storia, le scene, la difficoltà e i personaggi. Stampa le schede dei personaggi da ritagliare, le regole e il copione per chi conduce, e giocate al tavolo con un dado. Oppure manda il link: chi lo apre gioca da solo, sullo schermo.'] };
 RULES.tombola={ scopo:'Completare per primo una riga della cartella, segnando i risultati delle operazioni estratte.', regole:['Premi «Estrai»: compare un’operazione, per esempio 7 + 5. Puoi farla leggere ad alta voce.','Fai il conto. Se il risultato è sulla tua cartella, toccalo; se non c’è, premi «Non ce l’ho».','Se sbagli, l’app ti invita a rifare il conto; al secondo errore ti mostra il risultato.','Due numeri sulla stessa riga fanno ambo, tre terno, quattro quaterna. Vince chi completa per primo una riga: tu o il computer.'], passi:[], crea:['In Crea prepari le cartelle per un gruppo (tutte diverse), i bigliettini con le operazioni e la pagina per chi conduce. Puoi anche estrarre dallo schermo, con la lettura ad alta voce e il tabellone dei numeri usciti.'] };
 RULES.domino={ scopo:'Restare per primo senza tessere, accostando metà che valgono lo stesso numero.', regole:['Ogni metà di una tessera scrive un numero in un modo: cifra, parola, puntini o operazione.','Tocca una tua tessera che abbia, in una metà, lo stesso numero di un’estremità della fila: si accosta da sola dal lato giusto.','Se nessuna tessera va bene, premi «Pesca»; quando non si può più pescare, «Passo».','Vince chi finisce le tessere. Se nessuno può più giocare, vince chi ha meno punti in mano.'], passi:[], crea:['In Crea scegli fino a che numero (6 o 9) e i modi di scrivere i numeri, poi stampi le tessere da ritagliare con le regole per giocare al tavolo da 2 a 4 persone.'] };
-RULES.percnum={ scopo:'Arrivare all’ultima casella del percorso, contando con i numeri delle caselle.', regole:['Premi «Lancia il dado».','Conta partendo dalla casella dopo la tua e di’ i numeri scritti sulle caselle: se sei sul 3 e il dado dice 2, conti «quattro, cinque».','Tocca la casella dove arrivi. Se sbagli, l’app ti aiuta a ricontare; dopo due tentativi la casella giusta lampeggia.','Se il dado ti porterebbe oltre l’ultima casella, ti fermi sull’ultima.','Se giochi contro il computer, anche lui lancia il dado e conta: vince chi arriva prima, ma la partita è finita quando arrivi tu.'], passi:[], crea:['In Crea scegli da che numero a che numero (al massimo 100 caselle), il dado, se contare all’indietro e se mostrare i puntini. Stampa il percorso con la pagina per chi conduce, oppure mandalo come link.'] };
+RULES.percnum={ scopo:'Arrivare all’ultima casella del percorso, contando con i numeri delle caselle.', regole:['Premi «Lancia il dado».','Conta partendo dalla casella dopo la tua e di’ i numeri scritti sulle caselle: se sei sul 3 e il dado dice 2, conti «quattro, cinque».','Tocca la casella dove arrivi. Se sbagli, l’app ti aiuta a ricontare; dopo due tentativi la casella giusta lampeggia.','Se il dado ti portasse oltre l’ultima casella, ti fermeresti sull’ultima.','Se giochi contro il computer, anche lui lancia il dado e conta. Vince chi arriva prima all’ultima casella, ma tu continui comunque fino in fondo: la partita finisce quando arrivi tu.'], passi:[], crea:['In Crea scegli da che numero a che numero (al massimo 100 caselle), il dado, se contare all’indietro e se mostrare i puntini. Stampa il percorso con la pagina per chi conduce, oppure mandalo come link.'] };
 RULES.lista={ scopo:'Ritrovare le parole della lista in mezzo ad altre.', regole:['Premi Inizia e leggi le parole: tutte insieme per qualche secondo oppure, nei livelli alti, una alla volta.','Dal livello Facile c\u2019è una piccola pausa: si conta all\u2019indietro da 20 a 1.','Poi compaiono le parole della lista mescolate ad altre: tocca quelle che avevi letto e premi Conferma.','Nei livelli alti le parole per confondere sono dello stesso tipo: se nella lista c\u2019era «mela», tra le altre trovi «pera».','Prova il trucco che l\u2019app ti suggerisce: raggruppare le parole per tipo, oppure inventare una piccola storia che le colleghi.'], passi:[], crea:['In Crea scegli quante parole e scrivi le tue (per esempio i nomi dei nipoti o la lista della spesa); le parole per confondere le prepara l\u2019app. Stampa il foglio da leggere, quello da cerchiare e la pagina per chi conduce, oppure manda il gioco come link.'] };
 RULES.sequenze={ scopo:'Ripetere sequenze sempre più lunghe.', regole:['Premi Inizia: i pulsanti si accendono uno alla volta.','Quando tocca a te, toccali nello stesso ordine.','Se riesci, la sequenza si allunga di uno; vinci quando arrivi all\u2019obiettivo del livello.','Hai 3 tentativi: a ogni errore ricevi una sequenza nuova della stessa lunghezza.','Ogni colore ha anche una forma diversa, utile per chi distingue male i colori.'], passi:[], crea:['Si gioca solo sullo schermo.'] };
 RULES.corsi={ scopo:'Ricordare un percorso nello spazio.', regole:['Nove blocchi sono sparsi sul foglio. Alcuni si accendono, uno alla volta.','Quando tocca a te, tocca gli stessi blocchi nello stesso ordine.','Nel livello Esperto vanno toccati all\u2019indietro, dall\u2019ultimo al primo.','Se riesci, il percorso si allunga di uno; hai 3 tentativi.'], passi:[], crea:['Si gioca solo sullo schermo. Il compito è ispirato ai blocchi di Corsi (1972), usati in psicologia per misurare la memoria visuo-spaziale: qui è un gioco, non un test.'] };
@@ -10071,7 +10403,7 @@ function MJ(f, blocked){ var W=60, Hh=80, s='<svg viewBox="0 0 '+(3*W+20)+' '+(H
 RULES.mandala={ scopo:'Disegnare un mandala: un disegno circolare che si ripete uguale tutto intorno.', regole:['Disegni in uno spicchio solo: l\u2019app ripete il tuo tratto in tutti gli altri spicchi.','Con lo specchio il disegno si riflette anche a metà spicchio, come in un caleidoscopio.','Non ci sono errori: ogni tratto diventa parte del disegno. Annulla toglie l\u2019ultimo.'], passi:[], crea:['Scegli quanti spicchi (da 4 a 32), disegna, poi stampa per colorare o regalare.'] };
 RULES.motivi={ scopo:'Riempire dei riquadri con motivi semplici ripetuti, un tratto alla volta, con calma.', regole:['Scegli un motivo dalla galleria e guardane i tre passaggi.','Ripetilo dentro un riquadro, senza fretta. Non esiste la gomma e non esistono errori.','Con Ricalca il motivo appare a matita leggera e lo puoi ripassare.'], passi:[], crea:['Scegli quanti riquadri, traccia se vuoi le linee a matita che dividono in zone, poi riempi ogni zona con un motivo diverso.'] };
 RULES.differenze={ scopo:'Trovare tutte le differenze tra due scene quasi uguali.', regole:['Guarda la scena di sinistra e quella di destra.','Quando trovi un particolare diverso (un oggetto in più o in meno, spostato, più grande, di un altro colore) cerchialo.','Il numero delle differenze di solito è scritto sotto il gioco.'], passi:[], crea:['Componi la scena con la raccolta di disegni o parti da una tua foto.','Passa a Modifica la copia e cambia da 5 a 10 particolari.'] };
-RULES.puntini={ scopo:'Unire i punti in ordine per scoprire il disegno.', regole:['Parti dal punto 1 e traccia una linea fino al 2, poi al 3, e così via.','Dove un numero ha la stellina, alza la matita e ricomincia da lì.','Alla fine di una parte chiusa torna al suo primo numero.'], passi:[], crea:['Disegna la figura (anche ricalcando una foto), poi scegli quanti puntini: l\u2019app li mette lungo il contorno e li numera.'] };
+RULES.puntini={ scopo:'Unire i punti in ordine per scoprire il disegno.', regole:['Parti dal punto 1 e traccia una linea fino al 2, poi al 3, e così via.','Dove un numero ha la stellina, alza la matita e ricomincia da lì.','Alla fine di una parte chiusa torna al suo primo numero.','Sullo schermo: tocca i punti in ordine e la linea si disegna da sola. Se tocchi il numero sbagliato l’app te lo dice; sopra il foglio è sempre scritto quale numero cercare.'], passi:[], crea:['Disegna la figura (anche ricalcando una foto), oppure metti sotto una foto, un disegno o un\u2019opera libera da diritti e premi \u00abRicava il contorno dall\u2019immagine\u00bb.','Poi scegli quanti puntini: l\u2019app li mette lungo il contorno e li numera.'] };
 RULES.tangram={ scopo:'Ricomporre una sagoma usando tutti e sette i pezzi.', regole:['I sette pezzi (due triangoli grandi, uno medio, due piccoli, un quadrato e un parallelogramma) vanno usati tutti.','I pezzi si toccano ma non si sovrappongono.','Si possono girare e capovolgere.'], passi:[], crea:['Sposta, ruota e capovolgi i pezzi per comporre una figura; alla stampa diventa una sagoma nera da ricomporre.'] };
 RULES.cruciverba={ scopo:'Scrivere le parole giuste leggendo le definizioni.', regole:['Ogni numero corrisponde a una definizione orizzontale o verticale.','Le parole si incrociano: una lettera trovata aiuta con l\u2019altra parola.'], passi:[], crea:['Scrivi una parola per riga con trattino e definizione: l\u2019app trova come incastrarle.'] };
 RULES.anagrammi={ scopo:'Riordinare le lettere per trovare la parola; rispondere agli indovinelli.', regole:['Le lettere di ogni anagramma sono quelle della parola, mescolate.','Il piccolo aiuto sotto le lettere suggerisce di che cosa si tratta.'], passi:[], crea:['Scrivi le parole con un aiuto e gli indovinelli con la risposta; il dizionario ti avverte se le stesse lettere formano un\u2019altra parola.'] };
@@ -11170,6 +11502,32 @@ var GEN = {
       $('pk-file').addEventListener('change', function(){ var f=this.files && this.files[0]; if(f) load(f, 'foto'); });
       $('pk-ex').onclick=function(){ load(ColoraEsempio.blob(), 'esempio'); }; },
     solved:function(d){ if(!d.rc || !d.f) return false; if(d.mode==='free') return d.ff && d.ff.every(function(v){ return v>=0; }); for(var i=0;i<d.rc.length;i++) if(d.f[i]!==d.rc[i]) return false; return true; } },
+  // 3.56: Unisci i puntini in Gioca. Chi gioca sceglie l'immagine (un'opera, una sua foto o il disegno d'esempio):
+  // l'app ne ricava le linee, mette i puntini sugli angoli e il foglio si gioca sullo schermo.
+  puntini:{ name:'Unisci i puntini', desc:'Un’opera d’arte o una tua immagine diventa un disegno da unire, punto dopo punto.', lv:['circa 30 puntini','circa 60 puntini','circa 120 puntini','circa 250 puntini','fino a 500 puntini'],
+    N:[30,60,120,250,500], DET:['2','2','2','3','4'], PARTS:[6,12,24,50,100], PEX:[2,3,6,8,9],
+    make:function(){ return null; },
+    pick:function(L, done){ var G=GEN.puntini, LV=G_LEVELS, opt={ kind:'disegno', mode:'linee' };
+      app.innerHTML='<section class="toolhead"><h1>Unisci i puntini · '+LV[L]+'</h1><p>Scegli l’immagine: un disegno o un’opera d’arte scaricata da un museo, una tua foto, oppure il disegno d’esempio. L’app ne ricava le linee e mette i puntini dove la linea cambia direzione. Poi li unisci qui, toccandoli in ordine. L’immagine resta in questo dispositivo.</p></section>'+
+        '<div class="panel colpick"><p class="label">Livello</p>'+seg('pk-lv', LV.map(function(n,i){ return [i,n]; }), L)+'<p class="evidence">'+G.lv[L].charAt(0).toUpperCase()+G.lv[L].slice(1)+'. Con un’immagine semplice i puntini possono essere meno di quelli del livello: dove la linea è dritta ne bastano pochi.'+(L>=3?' A questo livello si gioca meglio ingrandendo il foglio.':'')+'</p>'+
+        '<p class="label">Che immagine è</p>'+seg('pk-kind',[['disegno','Disegno o incisione'],['foto','Foto o dipinto']],opt.kind)+
+        '<p class="label">Che cosa ricavare</p>'+seg('pk-mode',[['linee','Le linee del disegno'],['zone','Il contorno delle sagome']],opt.mode)+
+        '<div class="row"><label class="btn primary filebtn">Scegli l’immagine<input type="file" id="pg-photo" class="sr-only" accept="image/*"></label><button class="btn" id="pk-ex">Usa l’orso di Leonardo</button></div>'+
+        '<figure class="coorig"><img src="data:image/jpeg;base64,'+CopiaEsempio.jpg+'" alt="Il disegno d’esempio: '+esc(CopiaEsempio.title)+'"><figcaption class="evidence">Il disegno d’esempio: '+esc(CopiaEsempio.credit)+' '+esc(PuntiniEsempio.note)+'</figcaption></figure><div id="pk-msg" aria-live="polite"></div></div>'+
+        '<div class="panel">'+ColoraView.sources(false, 'puntini-gioca')+'</div>';
+      onSeg('pk-lv', function(v){ location.hash='#p-puntini-'+v; });
+      onSeg('pk-kind', function(v){ opt.kind=v; }); onSeg('pk-mode', function(v){ opt.mode=v; });
+      var busy=false;
+      function run(url, src){ var m=$('pk-msg'); m.innerHTML='<div class="note waiting" role="status"><span class="spin" aria-hidden="true"></span> Cerco le linee e metto i puntini…</div>';
+        setTimeout(function(){ try{ TOOLS.puntini.fromImage(url, { det:G.DET[L], kind:opt.kind, mode:opt.mode, inv:false, bias:0, maxParts:G.PARTS[L] }, G.N[L], L<=1, function(d, err){
+          busy=false; if(!d){ m.innerHTML=warnMsg('In questa immagine non ho trovato linee da unire.','Prova con «Il contorno delle sagome», con l’altro tipo di immagine, oppure con un disegno dai contorni netti su fondo chiaro.'); return; }
+          d.src=src; d.cur=0; if(src!=='esempio') window.__ptPic={ src:url, k:ptSigG(d) }; done(d); }); }catch(e){ busy=false; m.innerHTML=warnMsg('Non sono riuscita a leggere l’immagine.','Prova con un’altra immagine (JPG o PNG).'); } }, 30); }
+      function ptSigG(d){ var s=0; d.pts.forEach(function(p){ s+=p[0]*3+p[1]; }); return d.pts.length+':'+s+':'+(d.breaks||[]).length; }
+      $('pg-photo').addEventListener('change', function(){ var f=this.files && this.files[0]; if(!f || busy) return; busy=true; var r=new FileReader();
+        r.onload=function(){ var u=String(r.result||''); if(u.indexOf('data:image/')!==0){ busy=false; $('pk-msg').innerHTML=warnMsg('Questo file non si apre come immagine.','Prova con una foto JPG o PNG.'); return; } run(u, 'foto'); };
+        r.onerror=function(){ busy=false; $('pk-msg').innerHTML=warnMsg('Questo file non si apre come immagine.','Prova con una foto JPG o PNG.'); }; r.readAsDataURL(f); });
+      $('pk-ex').onclick=function(){ if(busy) return; var d=TOOLS.puntini.fromFig(clone(PuntiniEsempio.fig).slice(0, G.PEX[L]), true, G.N[L], L<=1, 0); if(!d){ $('pk-msg').innerHTML=warnMsg('Non sono riuscita a preparare il disegno d’esempio.',''); return; } d.src='esempio'; d.cur=0; done(d); }; },
+    solved:function(d){ return !!d && Array.isArray(d.pts) && d.pts.length>0 && (d.cur|0)>=d.pts.length; } },
   copia:{ name:'Copia con la griglia', desc:'Ricopia la figura sulla griglia di punti, anche allo specchio.', lv:['4×4 punti','5×5 punti, anche in diagonale','6×6 punti','7×7 punti','7×7 punti, allo specchio'],
     make:function(L, seed){ var d=CopiaCore.make(L, seed); if(d){ d.pu=[]; } return d; },
     solved:function(d){ if(!d.seg || !d.pu) return false; var c=CopiaCore.compare(d, d.pu); return c.ok===c.total && !c.extra; } },
@@ -11196,7 +11554,7 @@ function renderGiocaHub(){
   var html='<section class="toolhead"><h1>Gioca</h1><p class="row" style="justify-content:flex-end;margin:0"><button class="btn small" data-gfimport>Importa un gioco ricevuto</button></p><p>Partite create all’istante e verificate: nei rompicapi la soluzione è sempre una sola, nel Mahjong la partita si può sempre risolvere. '+(state.settings.simple?'Con il profilo che hai scelto vedi i livelli Principiante e Facile.':'Cinque livelli, dal Principiante all’Esperto.')+' Niente pubblicità, niente dati inviati.</p></section>'+
     '<section class="daily"><h2>I giochi del giorno</h2><p class="evidence">Ogni giorno una partita nuova per ogni gioco, di livello '+(state.settings.simple?'Principiante':'Medio')+'.'+(S._streak?' Giorni di fila con almeno un gioco del giorno: <b>'+S._streak+'</b>.':'')+'</p><div class="dailyrow">'+
     Object.keys(GEN).filter(function(g){ return !GEN[g].pick; }).map(function(g){ return '<a class="btn'+(dailyDone[g]?' on':'')+'" href="#p-'+g+'-'+(state.settings.simple?0:2)+'-d">'+(dailyDone[g]?'✓ ':'')+GEN[g].name+'</a>'; }).join('')+'</div></section><div class="gcards">';
-  var GROUPS=[['Numeri',['percnum','tombola','domino','sudoku','hexadoku','futoshiki','suguru','numbrix','kakuro','ponti']],['Parole',['incastro','crucipuzzle','cifrato']],['Logica e spazio',['scacchi','matto','logica','labgioca','tangioca','penta','crucipixel','mahjong']],['Memoria e attenzione',['memory','kim','lista','sequenze','corsi']],['Codici segreti',['cifrari','morse']],['Giochi di ruolo',['avventura']],['Arte e colori',['colora','copia']]], placed={};
+  var GROUPS=[['Numeri',['percnum','tombola','domino','sudoku','hexadoku','futoshiki','suguru','numbrix','kakuro','ponti']],['Parole',['incastro','crucipuzzle','cifrato']],['Logica e spazio',['scacchi','matto','logica','labgioca','tangioca','penta','crucipixel','mahjong']],['Memoria e attenzione',['memory','kim','lista','sequenze','corsi']],['Codici segreti',['cifrari','morse']],['Giochi di ruolo',['avventura']],['Arte e colori',['colora','copia','puntini']]], placed={};
   if(state.settings.simple) GROUPS=[['Per cominciare',['percnum','tombola','domino','colora','memory','kim','lista','sequenze','sudoku','labgioca','crucipuzzle']],['Altri giochi',['corsi','morse','cifrari','avventura','copia','tangioca','logica','incastro','futoshiki','suguru','numbrix','crucipixel','ponti','kakuro','cifrato','mahjong','penta','scacchi','matto','hexadoku']]];
   GROUPS.forEach(function(gr){ gr[1].forEach(function(g){ placed[g]=1; }); }); var rest=Object.keys(GEN).filter(function(g){ return !placed[g]; }); if(rest.length) GROUPS.push(['Altri',rest]);
   html+='</div>'; GROUPS.forEach(function(gr){ html+='<h2 class="ggroup">'+gr[0]+'</h2><div class="gcards">'; gr[1].filter(function(g){ return GEN[g]; }).forEach(function(g){ var G=GEN[g];
@@ -11420,6 +11778,14 @@ colora:{ cosa:'Il mio disegno da colorare', perche:'Si colora con calma, sullo s
     { t:'Dalla tua foto', p:['Con «Scegli l’immagine» l’app rimpicciolisce l’immagine, sceglie i colori principali e divide la foto in zone. Tutto avviene nel tuo dispositivo: la foto non viene inviata a nessuno.','Quale livello per quale immagine? Ai livelli bassi vengono bene i soggetti grandi con colori pieni: una stampa giapponese, un’illustrazione di fiori, un manifesto antico, un animale, un oggetto. I dipinti ricchi di particolari, come un paesaggio dell’Ottocento, rendono meglio dal Difficile in su: ai livelli bassi si riconoscono a fatica. I volti piccoli si perdono a ogni livello.','Per le opere d’arte ricche di particolari c’è il livello Maestro: fino a 200 colori e migliaia di zone. Si colora sullo schermo, ingrandendo: stampato, anche su A3, i numeri sarebbero minuscoli, e nessuno ha in casa 200 matite diverse.','Puoi usare anche un’opera d’arte antica: un dipinto di Van Gogh o di Monet diventa un bellissimo disegno da colorare. Scaricala da uno dei musei indicati sotto «Scegli l’immagine», scegliendo un’opera segnata «Open Access» o «Public domain»: i passi sono scritti lì. Prima di metterla in un libretto, venduto o anche regalato, leggi nella guida la parte sui diritti delle immagini: le opere dei musei pubblici italiani hanno regole particolari.','Usa foto tue, o di cui hai il permesso: se vuoi vendere il disegno, i diritti dell’immagine contano.'] },
     { t:'Sul foglio', p:['La stampa ha il disegno con i numeri, la legenda con il nome di ogni colore e, se vuoi, il disegno colorato su un’altra pagina.','Carta: va bene quella normale da 80 g/m² per le matite; per i pennarelli è meglio una carta più spessa (da 120 g/m² in su), che non lascia passare il colore.','In un libretto stampato in bianco e nero i nomi dei colori nella legenda permettono di colorare lo stesso.'] } ],
   guida:['Il disegno della partita è già nella parte Crea: puoi tenerlo così o cambiarlo.','Scegli un’altra immagine, o l’opera d’esempio, e il livello; «Altri colori» cambia la tavolozza.','Tocca un quadratino della tavolozza per cambiare quel colore.','<b>Controlla</b> dice se i numeri si leggono e se ci sono colori troppo simili.'] },
+puntini:{ cosa:'Il mio unisci i puntini', perche:'Un disegno nascosto che compare punto dopo punto: pochi numeri per i più piccoli, centinaia per chi cerca un lavoro lungo e tranquillo, anche da un’opera d’arte.', controllo:'numeri leggibili e punti non troppo vicini',
+  strategie:['Prima di toccare, cerca con lo sguardo il numero che viene dopo: di solito è vicino all’ultimo che hai unito.','La stellina ★ vuol dire: alza la matita e riparti da quel numero.','Con tanti puntini ingrandisci il foglio e spostati con «Sposta»; sul foglio di carta, usa una matita appuntita e una buona luce.'],
+  lezioni:[
+    { t:'Un disegno nascosto nei numeri', p:['I disegni da unire con i numeri sono tra i giochi più semplici dei giornalini per bambini. Esistono anche libri per adulti con mille punti per ogni disegno, alcuni tratti da opere d’arte famose: il disegno si scopre piano piano, e serve molta attenzione per non perdere il numero.','Chi lo crea parte dalla fine: prima c’è il disegno, poi lo si trasforma in punti numerati. Chi gioca fa il cammino al contrario.'] },
+    { t:'Dove mettere i punti', p:['Un tratto dritto si disegna con due soli punti: uno all’inizio e uno alla fine. Una curva invece ha bisogno di più punti, tanto più vicini quanto più la curva è stretta. Per questo i punti vanno messi soprattutto sugli angoli e nelle curve.','Nella parte Crea la casella «Punti sugli angoli» fa proprio questo: dove la linea cambia direzione mette un punto, dove va dritta ne mette pochi. Senza la casella i punti sono a distanze uguali, come nei disegni per i più piccoli.','Se due numeri non consecutivi finiscono troppo vicini, chi gioca si confonde. L’app li controlla e, quando ricava il disegno da un’immagine, toglie il punto che cambia meno la forma.'] },
+    { t:'Numeri che si leggono', p:['Ogni numero va scritto fuori dalla linea, dalla parte esterna, così non copre il disegno. Con molti punti i numeri diventano piccoli: oltre i 300 punti il foglio va stampato nitido, meglio su un foglio grande, oppure si gioca sullo schermo ingrandendo.','Quando una parte è finita e la successiva comincia altrove, il primo numero della nuova parte ha la stellina: lì si alza la matita. Una parte chiusa (un occhio, una finestra) si chiude da sola tornando al suo primo numero.'] },
+    { t:'Da un’immagine o da un’opera d’arte', p:['Con «Ricava il contorno dall’immagine» l’app cerca le linee di un disegno o i contorni delle sagome. Vengono meglio i disegni e le incisioni con un soggetto solo, contorni netti e fondo chiaro: un animale, un fiore, un oggetto. Nei dipinti pieni di sfumature anche le ombre diventano linee.','Il livello decide quanti puntini: da una trentina a 500. Un’immagine semplice può averne meno, perché dove la linea è dritta ne bastano pochi.','Le opere antiche dei musei segnate «Open Access» o «Public domain» si possono usare liberamente. Prima di mettere il disegno in un libretto, venduto o anche regalato, leggi nella guida la parte sui diritti delle immagini.'] } ],
+  guida:['La figura della partita è già nella parte Crea, con i suoi puntini.','Puoi spostare o togliere punti, cambiarne il numero, oppure rifare la figura da un’altra immagine.','<b>Controlla</b> segnala i numeri troppo vicini.','Con «Gioca sullo schermo» la provi subito; con «Crea il link da giocare» la mandi a qualcuno.'] },
 crucipixel:{ cosa:'Il mio crucipixel', perche:'Un disegno nascosto da ritrovare con i numeri ai margini.', controllo:'disegno ricostruibile solo ragionando',
   strategie:['I numeri dicono quanti gruppi di caselle colorate ci sono in una riga, e in che ordine.','Se in una riga di 10 c’è un 8, le 6 caselle centrali sono sicuramente colorate.','Segna con un puntino le caselle sicuramente bianche: aiutano quanto quelle colorate.'],
   lezioni:[
@@ -11539,7 +11905,7 @@ corsi:{ cosa:'Il mio percorso tra i blocchi', perche:'Ricordare un percorso tra 
 window.CORSI=CORSI;
 
 /* ===================== IL PERCORSO DI OGNI GIOCO: GIOCA → IMPARA → COME SI COSTRUISCE → CREA =====================
-   Per ognuno dei 31 giochi una pagina (#impara-<gioco>) che accompagna dal giocare al creare. La creazione non parte
+   Per ognuno dei 32 giochi una pagina (#impara-<gioco>) che accompagna dal giocare al creare. La creazione non parte
    da un foglio bianco: parte da una STRUTTURA già pronta (la partita appena giocata, oppure una partita nuova del
    livello scelto) che si apre nello strumento di Crea e si modifica passo per passo. I testi dei piccoli corsi sono
    in percorso-corsi.js (CORSI). */
@@ -11571,8 +11937,12 @@ var Percorso=(function(){
     labgioca:{ tool:'labirinti', conv:function(d){ var p=prepared('labgioca', d), n=p.m.n, lv=0; LEVELS.forEach(function(L,i){ if(Math.abs(L.n-n)<Math.abs(LEVELS[lv].n-n)) lv=i; }); return { level:lv, maze:MazeCore.serialize(p.m) }; } },
     tangioca:{ tool:'tangram', conv:function(d){ var p=prepared('tangioca', d); if(!p.sol) return null; return { pieces:p.sol.map(function(s,i){ return { id:TangramCore.PIECES[i%7].id, x:s.x, y:s.y, rot:s.rot, flip:!!s.flip }; }), sel:null }; } },
     matto:{ tool:'scacchi', conv:function(d){ var x=clone(TOOLS.scacchi.init()); x.fen=d.fen; return x; } },
+    puntini:{ tool:'puntini', conv:function(d){ var x=clone(TOOLS.puntini.init()), P=d.pts.map(function(p){ return [p[0],p[1]]; });
+      x.fig=ptFig(d); x.pts=P; x.breaks=(d.breaks||[]).slice(); x.closes=(d.closes||[]).slice(); x.n=P.length; x.vtx=true; x.big=!!d.big; x.phase='punti'; x.photo=null; return x; } },
     scacchi:{ tool:'scacchi', conv:null }
   };
+  // le parti del foglio di puntini come tratti della figura (le parti chiuse tornano al primo punto)
+  function ptFig(d){ var n=d.pts.length, st=[0].concat(d.breaks||[]), out=[]; for(var k=0;k<st.length;k++){ var a=st[k], b=k+1<st.length?st[k+1]:n, s=d.pts.slice(a,b).map(function(p){ return [p[0],p[1]]; }); if((d.closes||[]).indexOf(a)>=0 && s.length>2) s.push(s[0].slice()); if(s.length>1) out.push(s); } return out; }
   var last={}; // ultima partita giocata per ogni gioco (solo in memoria, per "Crealo tu")
   function toolOf(g){ return MAP[g] && MAP[g].tool; }
   function gameOfTool(t){ var r=null; Object.keys(MAP).forEach(function(g){ if(!r && MAP[g].tool===t) r=g; }); if(t==='corso') r='scacchi'; return r; }
@@ -11586,7 +11956,9 @@ var Percorso=(function(){
     if(location.hash==='#'+M.tool) route(); else location.hash='#'+M.tool; }
 
   // una partita nuova del livello scelto, preparata (anche nel Worker) e aperta in Crea
-  function fresh(g, L, btn){ var G=GEN[g]; if(!G) return; if(btn){ btn.disabled=true; btn.innerHTML='<span class="spin" aria-hidden="true"></span> Preparo la struttura…'; }
+  function fresh(g, L, btn){ var G=GEN[g]; if(!G) return;
+    // giochi che partono da un'immagine (Colorare, Unisci i puntini): si apre lo strumento, dove si sceglie l'immagine
+    if(G.pick){ guide={ tool:MAP[g].tool, g:g, from:'vuoto' }; if(location.hash==='#'+MAP[g].tool) route(); else location.hash='#'+MAP[g].tool; return; } if(btn){ btn.disabled=true; btn.innerHTML='<span class="spin" aria-hidden="true"></span> Preparo la struttura…'; }
     var seed=Date.now()%2147483647, go=function(){ return (typeof WG!=='undefined'?WG.make(g, L, seed):Promise.resolve().then(function(){ return G.make(L, seed); })).catch(function(){ return null; }); };
     (G.dict && !Dict.D ? Dict.load().then(go) : go()).then(function(d){ if(!d){ if(btn){ btn.disabled=false; btn.textContent='Riprova'; } return; } open(g, d, 'livello '+G_LEVELS[L]); }); }
 
@@ -11610,7 +11982,7 @@ var Percorso=(function(){
     var lp=last[g];
     h+='<section class="pstep" id="ps-crea"><h2><b>4</b> Crea il tuo</h2><p>'+(M.conv?'Non si parte da un foglio bianco: si parte da una <b>struttura pronta</b> e la si trasforma.':'Si compone una posizione sulla scacchiera.')+' L’app controlla ogni passo'+(C.controllo?' ('+C.controllo+')':'')+'.</p>'+
       (lp?'<div class="panel"><h3>Parti dalla partita che hai appena giocato</h3><p class="evidence">'+G.name+', livello '+G_LEVELS[lp.L]+'.</p><button class="btn primary" data-last>Apri in Crea</button></div>':'')+
-      (M.conv?'<div class="panel"><h3>'+(lp?'Oppure parti da una partita nuova':'Parti da una partita nuova')+'</h3><p class="evidence">Scegli il livello: l’app prepara la struttura e la apre in Crea, pronta da modificare.</p><div class="lvls">'+
+      (M.conv?'<div class="panel"><h3>'+(lp?'Oppure parti da una partita nuova':'Parti da una partita nuova')+'</h3><p class="evidence">'+(G.pick?'Si apre lo strumento: lì scegli l’immagine (un’opera, una tua foto o quella d’esempio) e l’app prepara la struttura.':'Scegli il livello: l’app prepara la struttura e la apre in Crea, pronta da modificare.')+'</p><div class="lvls">'+
         G_LEVELS.map(function(l,i){ return '<button class="btn lv" data-fresh="'+i+'"><b>'+l+'</b><small>'+G.lv[i]+'</small></button>'; }).join('')+'</div></div>':'')+
       (!M.conv?'<div class="panel"><h3>Parti da una scacchiera nuova</h3><p class="evidence">Con gli scacchi non si trasforma una partita: si compone una <b>posizione</b>. Lo strumento si apre con una scacchiera da preparare (posizione iniziale o solo i due re). Se vuoi partire da un problema già pronto, usa il percorso dei <a href="#impara-matto">Problemi di matto</a>.</p><button class="btn primary" data-empty2>Apri la scacchiera</button></div>':'')+
       (C.guida&&C.guida.length?'<div class="panel"><h3>Che cosa farai in Crea</h3><ol class="rlist">'+C.guida.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ol></div>':'')+
@@ -11631,10 +12003,10 @@ var Percorso=(function(){
       '<a class="btn small" href="#impara-'+g+'">'+(gd?'← Torna al percorso':'Gioca e impara a crearlo →')+'</a></div>'; }
   function attach(tool){ var html=panel(tool); if(!html) return; var side=document.querySelector('#app .side'); if(!side || side.querySelector('.pguide')) return; side.insertAdjacentHTML('afterbegin', html); }
 
-  // la home: il percorso in tre tempi e i 31 giochi
-  var GROUPS=[['Numeri',['percnum','tombola','domino','sudoku','hexadoku','futoshiki','suguru','numbrix','kakuro','ponti']],['Parole',['incastro','crucipuzzle','cifrato']],['Logica e spazio',['scacchi','matto','logica','labgioca','tangioca','penta','crucipixel','mahjong']],['Memoria e attenzione',['memory','kim','lista','sequenze','corsi']],['Codici segreti',['cifrari','morse']],['Giochi di ruolo',['avventura']],['Arte e colori',['colora','copia']]];
+  // la home: il percorso in tre tempi e i 32 giochi
+  var GROUPS=[['Numeri',['percnum','tombola','domino','sudoku','hexadoku','futoshiki','suguru','numbrix','kakuro','ponti']],['Parole',['incastro','crucipuzzle','cifrato']],['Logica e spazio',['scacchi','matto','logica','labgioca','tangioca','penta','crucipixel','mahjong']],['Memoria e attenzione',['memory','kim','lista','sequenze','corsi']],['Codici segreti',['cifrari','morse']],['Giochi di ruolo',['avventura']],['Arte e colori',['colora','copia','puntini']]];
   function home(){ var h='<section class="hero"><span class="label">Il laboratorio dei giochi da creare</span><h1>Gioca, impara, <span>crea</span>.</h1>'+
-      '<p>Per ognuno dei 31 giochi c’è un percorso: prima lo giochi, poi impari le regole e come si costruisce, infine crei il tuo partendo da una struttura pronta. L’app controlla, suggerisce e prepara la stampa. Ogni passo si annulla.</p>'+
+      '<p>Per ognuno dei 32 giochi c’è un percorso: prima lo giochi, poi impari le regole e come si costruisce, infine crei il tuo partendo da una struttura pronta. L’app controlla, suggerisce e prepara la stampa. Ogni passo si annulla.</p>'+
       '<ol class="tritempi"><li><b>Gioca</b><span>ogni partita è generata al momento, in cinque livelli</span></li><li><b>Impara</b><span>regole, esempi e un piccolo corso su come si costruisce</span></li><li><b>Crea</b><span>parti da una struttura e trasformala: poi stampa, condividi o fanne un libretto</span></li></ol>'+
       '<div class="row"><a class="btn primary" href="#gioca">Gioca subito</a><a class="btn" href="#crea">Tutti gli strumenti per creare</a><a class="btn" href="#guida">Come si usa</a></div></section>';
     GROUPS.forEach(function(gr){ h+='<h2 class="ggroup">'+gr[0]+'</h2><div class="pcards">'+gr[1].filter(function(g){ return GEN[g]; }).map(function(g){ var G=GEN[g];
@@ -11643,7 +12015,7 @@ var Percorso=(function(){
     h+='<section class="panel"><h2>Enigmi celebri</h2><p>I sette ponti di Königsberg, le tre porte, il sudoku con 17 indizi, il messaggio di Zodiac: rompicapi famosi <b>risolti e spiegati</b>, e problemi <b>ancora aperti</b> che forse qualcuno risolverà.</p><a class="btn" href="#enigmi">Scopri gli enigmi celebri</a></section>';
     h+='<section class="panel"><h2>Sfide per chi vuole di più</h2><p>Problemi aperti di costruzione: togli più indizi che puoi da un sudoku, un binario o un Futoshiki, lasciando una sola soluzione. L’app controlla a ogni mossa e tiene il tuo record. Per il sudoku 9×9 il minimo è 17: arrivarci è un’impresa.</p><a class="btn" href="#sfide">Prova le sfide</a></section>';
     h+='<section class="panel"><h2>Altri strumenti per creare</h2><p>Mandala, disegni da colorare, trova le differenze, cruciverba con le tue definizioni, rebus, giochi di squadra e <b>Crea un libretto</b> per stampare e regalare una raccolta di giochi: li trovi in <a href="#crea">Crea</a>.</p></section>'+
-      '<p class="note">Nessun gioco è una cura: può accompagnare, non sostituire, l’aiuto di un professionista. I tuoi lavori restano su questo dispositivo e non vengono inviati a nessuno. Il dizionario italiano viene dalle «Liste di parole italiane» di Francesco Napoletano (licenza MIT). Giocogonia versione 3.53.</p>';
+      '<p class="note">Nessun gioco è una cura: può accompagnare, non sostituire, l’aiuto di un professionista. I tuoi lavori restano su questo dispositivo e non vengono inviati a nessuno. Il dizionario italiano viene dalle «Liste di parole italiane» di Francesco Napoletano (licenza MIT). Giocogonia versione 3.56.</p>';
     app.innerHTML=h; }
 
   // un solo riquadro che spiega tutti i modi di portare fuori un gioco, sopra i pulsanti Condividi e Stampa
@@ -12074,7 +12446,9 @@ TOOLS.copia.ok=function(d){ var n=d.n; if(typeof n!=='number' || n%1 || n<2 || n
     return Math.abs(Math.floor(a/n)-Math.floor(b/n))<=1 && Math.abs(a%n-b%n)<=1; }); };
 try{ [['puntini',['fig','pts','breaks']],['penta',['region']]].forEach(function(x){ var F=LIMITI_DATI[x[0]] && LIMITI_DATI[x[0]].__forma; if(!F) return;
   ['crea','link','gioca'].forEach(function(k){ if(F[k] && F[k].p) x[1].forEach(function(f){ if(F[k].p[f]) F[k].p[f].l=0; }); }); }); }catch(e){}
-/* Accesso per le verifiche automatiche (anche indipendenti): espone i generatori e i motori, senza cambiare nulla nell'app */
+try{ var LP=LIMITI_DATI.puntini; if(LP){ if(LP.n) LP.n.max=500; if(LP.breaks) LP.breaks.max=499; if(LP.closes) LP.closes.max=499; } }catch(e){}
+// 3.56: forma dei fogli da giocare ricevuti con un link (punti, parti, numero dei punti, numeri grandi)
+if(LIMITI_DATI.puntini && LIMITI_DATI.puntini.__forma) LIMITI_DATI.puntini.__forma.link=LIMITI_DATI.puntini.__forma.gioca={ n:10, p:{ pts:{ t:['array'], c:10, l:3 }, 'pts[]':{ t:['array'], c:10, l:2 }, 'pts[][]':{ t:['number'], c:10 }, breaks:{ t:['array'], c:10, l:0 }, 'breaks[]':{ t:['number'], c:5 }, closes:{ t:['array'], c:10, l:0 }, 'closes[]':{ t:['number'], c:5 }, n:{ t:['number'], c:10 }, big:{ t:['boolean'], c:10 }, cur:{ t:['number'], c:5 }, src:{ t:['string'], c:5 }, title:{ t:['string'], c:5 }, dedica:{ t:['string'], c:5 } } }; /* 3.55: Unisci i puntini fino a 500 punti */ /* Accesso per le verifiche automatiche (anche indipendenti): espone i generatori e i motori, senza cambiare nulla nell'app */
 window.AM={ GEN:GEN, TOOLS:TOOLS, G_LEVELS:G_LEVELS, WG:WG, Dict:Dict, cores:{ SudokuX:SudokuX, GridCore:GridCore, KakuroCore:KakuroCore, HashiCore:HashiCore, LogicCore:LogicCore, MahjongCore:MahjongCore, NonoCore:NonoCore, FillCore:FillCore, IncastroCore:IncastroCore, CodeCore:CodeCore, Chess:Chess, PentaCore:PentaCore, Tangram2:Tangram2 } };
 try{ AM.Share=Share; AM.GameFile=GameFile; AM.Ricevuti=Ricevuti; AM.cores.ColoraCore=ColoraCore; AM.LIMITI=LIMITI_DATI; }catch(e){}
 try{ Object.defineProperty(window.AM, 'state', { get:function(){ return state; } }); }catch(e){}
@@ -12086,7 +12460,7 @@ function renderGuide(){
   var html='<section class="toolhead"><h1>Come si usa</h1><p>Tutto quello che serve per creare, stampare e regalare i giochi. Si legge in dieci minuti; puoi anche saltare direttamente alla parte che ti interessa.</p></section><div class="guide"><nav class="gtoc" aria-label="Indice"><ol>'+toc.map(function(x){ return '<li><a href="#guida" data-g="'+x[0]+'">'+x[1]+'</a></li>'; }).join('')+'</ol></nav><div class="gbody">'+
   sec('cose','Che cos’è Giocogonia','<p>Il nome unisce <i>gioco</i> e <i>-gonia</i>, dal greco, che vuol dire «nascita, origine», come in <i>cosmogonia</i>: è il posto dove nascono i giochi.</p><p>È un laboratorio per <b>giocare, imparare e creare</b> giochi. Si comincia giocando; poi si impara come è costruito il gioco; infine si crea il proprio. I giochi sono: labirinti, mandala, cruciverba, sudoku, Mahjong e molti altri. Non è un’app che fa giocare al posto tuo: sei tu a disegnare, scegliere le parole, costruire lo schema. L’app fa il lavoro noioso e rigoroso: controlla che il gioco rispetti le regole e, nei rompicapi che lo richiedono, che la soluzione sia una sola; prepara la stampa e la soluzione.</p><p>Funziona su telefono, tablet e computer, gratis, senza account e senza pubblicità.</p>')+
   sec('gioca','Giocare','<p>Nella pagina <a href="#gioca">Gioca</a> trovi partite create all\u2019istante e verificate (nei rompicapi la soluzione è una sola), in cinque livelli: Principiante, Facile, Medio, Difficile, Esperto. Ogni giorno c\u2019è anche il gioco del giorno, uguale per tutti. Ci sono rompicapi di numeri (sudoku, Hexadoku, Futoshiki, Suguru, Numbrix, Kakuro, Ponti), di parole (parole a incastro, crucipuzzle, crittografato), di logica e di spazio (enigma logico, labirinto, tangram, pentamini, crucipixel), tre giochi di memoria (Che cosa manca?, Sequenze, Blocchi di Corsi) e il Mahjong, che all\u2019Esperto usa il doppio mazzo da 288 tessere. Quasi tutti si possono anche creare: in Crea trovi lo stesso gioco con gli strumenti per progettarlo, verificarlo e stamparlo. Le statistiche (partite vinte, tempo migliore) restano solo sul tuo dispositivo. In ogni gioco il pulsante <b>? Come si gioca</b> spiega le regole e, in quasi tutti i giochi, mostra un esempio risolto passo passo.</p>')+
-  sec('percorso','Gioca, impara, crea','<p>Per ognuno dei 31 giochi c’è un <b>percorso</b> in quattro tappe (lo apri dalla pagina <a href="#home">Inizia</a> o dal link «Impara a crearlo» in Gioca):</p><ol class="gsteps"><li><b>Gioca</b>: ogni partita viene creata al momento, dal Principiante all’Esperto.</li><li><b>Impara le regole</b>: lo scopo, le regole, un esempio completo passo passo, un esercizio per provare (tre risposte, una giusta, con la spiegazione) e come si ragiona. Esempio ed esercizio ci sono per ogni gioco, anche in Crea, dal pulsante «? Come si gioca».</li><li><b>Come si costruisce</b>: un piccolo corso su che cosa rende buono quel gioco e come lo prepara chi lo inventa.</li><li><b>Crea il tuo</b>: non parti da un foglio bianco (tranne negli scacchi, dove prepari tu una posizione nuova su una scacchiera vuota). L’app apre in Crea una <b>struttura pronta</b> (la partita che hai appena giocato, oppure una nuova del livello che scegli) e tu la trasformi; l’app controlla ogni passo.</li></ol><p>Anche durante una partita trovi il pulsante <b>Crealo tu</b>.</p>')+
+  sec('percorso','Gioca, impara, crea','<p>Per ognuno dei 32 giochi c’è un <b>percorso</b> in quattro tappe (lo apri dalla pagina <a href="#home">Inizia</a> o dal link «Impara a crearlo» in Gioca):</p><ol class="gsteps"><li><b>Gioca</b>: ogni partita viene creata al momento, dal Principiante all’Esperto.</li><li><b>Impara le regole</b>: lo scopo, le regole, un esempio completo passo passo, un esercizio per provare (tre risposte, una giusta, con la spiegazione) e come si ragiona. Esempio ed esercizio ci sono per ogni gioco, anche in Crea, dal pulsante «? Come si gioca».</li><li><b>Come si costruisce</b>: un piccolo corso su che cosa rende buono quel gioco e come lo prepara chi lo inventa.</li><li><b>Crea il tuo</b>: non parti da un foglio bianco (tranne negli scacchi, dove prepari tu una posizione nuova su una scacchiera vuota). L’app apre in Crea una <b>struttura pronta</b> (la partita che hai appena giocato, oppure una nuova del livello che scegli) e tu la trasformi; l’app controlla ogni passo.</li></ol><p>Anche durante una partita trovi il pulsante <b>Crealo tu</b>.</p>')+
   sec('crea','Creare un gioco','<ol class="gsteps"><li><b>Scegli un gioco</b> dalla pagina <a href="#home">Giochi</a>. I giochi sono divisi in famiglie: Disegno e spazio, Parole, Numeri logica e tavolo, Squadra.</li><li><b>Segui il riquadro Passo passo</b> a destra (sul telefono, sotto il foglio). Con il pulsante a forma di altoparlante le istruzioni vengono lette ad alta voce.</li><li><b>Crea</b>: tocca, disegna, scrivi. Puoi provare e correggere: <b>Annulla</b> torna indietro di un passo, <b>Ripeti</b> lo rifà, <b>Ricomincia da capo</b> dà un foglio nuovo (e anche quello si annulla).</li><li><b>Premi Controlla</b>: l’app ti dice se il gioco funziona e, se no, che cosa sistemare. Per esempio: la strada del labirinto arriva all’uscita? Il sudoku ha una sola soluzione? Le parole del cruciverba esistono?</li><li><b>Dai un titolo e una dedica</b> nel riquadro "Per chi è?": compaiono in cima al foglio stampato.</li></ol><h3>Cambiare le regole e inventare</h3><ul><li><b>Inventa una variante</b>: in quasi tutti i giochi di Crea il riquadro <b>Cambia le regole</b> porta a <a href="#inventa">Inventa un gioco</a>, con le regole di quel gioco già scritte. Le cambi, le provi con le domande guida e stampi il foglio del tuo gioco nuovo. L’app controlla che il foglio sia completo e chiaro; se il gioco funziona lo dicono le partite di prova.</li><li><b>Regole in più da combinare</b>: nel <a href="#sudoku">Sudoku</a> le diagonali, le finestre, le caselle centrali e pari e dispari; nel <a href="#futoshiki">Futoshiki</a> le diagonali e pari e dispari; nel <a href="#suguru">Suguru</a> pari e dispari. Qui l’app sa ancora verificare che la soluzione sia una sola. Nella <a href="#dama">Dama</a> scegli varianti conosciute (presa all’indietro, dama volante, presa libera, dama a perdere), che finiscono sul foglio delle regole.</li><li><b>Scrivi la tua storia</b> in <a href="#avventura">Avventura a dadi</a> e <b>inventa il tuo alfabeto</b> di simboli in <a href="#cifrari">Messaggi cifrati</a>.</li></ul><p class="evidence">Alcuni giochi usano il dizionario italiano (cruciverba a schema, crittografato, anagrammi, ruota di lettere). La prima volta serve la connessione per scaricarlo (circa 3 MB); poi resta sul dispositivo.</p>')+
   sec('esporta','Esportare e condividere','<p>In ogni strumento di Crea il riquadro <b>Esporta e condividi</b> riassume tutti i modi per portare fuori un gioco:</p><ul><li><b>Come file</b>: <b>Esporta questo gioco</b> crea un piccolo file da mandare per email o WhatsApp; chi lo riceve preme <b>Importa un gioco</b> (in Crea, in Gioca o in I miei lavori) e lo ritrova pronto, anche da modificare. Anche una partita di Gioca si esporta, con <b>Esporta la partita</b>.</li><li><b>Per giocare con altri</b>: in ogni partita, <b>Sfida qualcuno</b> manda la stessa partita ad altre persone; ognuno la risolve sul suo dispositivo e poi si confrontano i tempi. Giocare insieme nello stesso momento da telefoni diversi non è possibile, perché servirebbe un server e l’app non invia dati a nessuno. Nel <b>Memory</b> si gioca anche <b>a turno sullo stesso dispositivo</b>, da 2 a 4 giocatori, ognuno con il suo punteggio.</li><li><b>Su carta</b>: Stampa. Esce un foglio pulito, con la soluzione su una pagina a parte.</li><li><b>In PDF</b>: Stampa e, come stampante, scegli «Salva come PDF». Il PDF si manda per email o WhatsApp e si stampa anche in copisteria.</li><li><b>Da giocare sullo schermo</b>: Crea il link da giocare; con il QR code il link si stampa su un biglietto.</li><li><b>Come immagine</b>: Scarica immagine (un file SVG, che si inserisce in documenti e presentazioni).</li><li><b>In un libretto</b>: salva i tuoi giochi e raccoglili con <a href="#libro">Crea un libretto</a>.</li><li><b>Su un altro dispositivo</b>: I miei lavori → Esporta file, poi Importa.</li></ul>')+
   sec('libretto','Il tuo libretto: crearlo, stamparlo, regalarlo','<h3>Crearlo</h3><ol class="gsteps"><li><b>Crea i giochi</b> seguendo i percorsi (pagina <a href="#home">Inizia</a>) e premi <b>Salva nei miei lavori</b> per ognuno. Usa temi, nomi e parole di chi lo riceverà: è questo che rende un libretto unico.</li><li>Apri <a href="#libro">Crea un libretto</a>: spunta i giochi che hai creato tu e, se vuoi, aggiungi giochi nuovi creati dall’app. Scrivi titolo, sottotitolo, autore; <b>riscrivi l’introduzione con parole tue</b> (quella proposta è solo un esempio, scritto con l’aiuto di un’intelligenza artificiale). Scegli il formato.</li><li>Premi <b>Prepara il libro</b> e guarda l’anteprima; <b>Controlla</b> ti avverte se qualche pagina è troppo piena.</li><li><b>Stampa → Salva come PDF</b>, con margini «Nessuno» e grafica di sfondo attiva. Le soluzioni sono in fondo. Apri sempre il PDF e sfoglialo tutto prima di usarlo.</li></ol>'+
