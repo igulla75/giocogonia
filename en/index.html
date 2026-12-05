@@ -632,6 +632,12 @@ var MandalaCore = (function(){
 })();
 /* ===== Generatore pseudo-casuale riproducibile ===== */
 function makeRng(seed){ var s = (seed>>>0) || 1; return function(){ s ^= s<<13; s>>>=0; s ^= s>>>17; s ^= s<<5; s>>>=0; return s/4294967296; }; }
+/* dice: a well-mixed number for each (seed, roll), so that each roll is independent (fix of 5 Dec 2026) */
+function rand2(a, b){ var x=(Math.imul(a>>>0,0x9E3779B1) ^ Math.imul(((b>>>0)+0x7F4A7C15)>>>0,0x85EBCA77))>>>0;
+  x^=x>>>16; x=Math.imul(x,0x85EBCA6B)>>>0; x^=x>>>13; x=Math.imul(x,0xC2B2AE35)>>>0; x^=x>>>16; return (x>>>0)/4294967296; }
+/* semi vicini (seme e seme+1) danno a makeRng un primo numero quasi uguale: per i turni e per «Nuova…» il seme passa prima da rand2 */
+function rngMix(a, b){ return makeRng(Math.floor(rand2(a, b)*4294967296)||1); }
+function nextSeed(s){ return 1+Math.floor(rand2((s||1)>>>0, 0x5EED)*2147483646); }
 
 /* ===== Sudoku e binario ===== */
 var SudokuCore = (function(){
@@ -4842,7 +4848,7 @@ TOOLS.motivi = {
     onSeg('s-tiles', function(v){ ctx.change(function(){ d.tiles=+v; d.guides=[]; }); });
     onSeg('s-width', function(v){ d.width=+v; ctx.persist(); });
     $('c-smooth').onchange=function(e){ d.smooth=e.target.checked; ctx.persist(); };
-    $('b-guides').onclick=function(){ ctx.change(function(){ d.seed=(d.seed||1)+1; var rnd=makeRng(d.seed*977); d.guides=me.tileRects(d.tiles).map(function(t){ var x=t[0], y=t[1], s=t[2], out=[];
+    $('b-guides').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); var rnd=makeRng(d.seed*977); d.guides=me.tileRects(d.tiles).map(function(t){ var x=t[0], y=t[1], s=t[2], out=[];
       for(var i=0;i<2;i++){ var a=[x, y+s*(0.2+0.6*rnd())], b=[x+s, y+s*(0.2+0.6*rnd())]; if(i===1){ a=[x+s*(0.2+0.6*rnd()), y]; b=[x+s*(0.2+0.6*rnd()), y+s]; }
         var cx=x+s*(0.2+0.6*rnd()), cy=y+s*(0.2+0.6*rnd()); out.push('M'+a[0].toFixed(0)+' '+a[1].toFixed(0)+'Q'+cx.toFixed(0)+' '+cy.toFixed(0)+' '+b[0].toFixed(0)+' '+b[1].toFixed(0)); }
       return out.join(''); }); }); };
@@ -5420,7 +5426,7 @@ TOOLS.sudoku = {
     onSeg('s-kind', function(v){ me.reset(ctx, v, v==='binario'?6:4); });
     onSeg('s-sym', function(v){ ctx.change(function(){ d.sym=v; }); });
     onSeg('s-phase', function(v){ ctx.change(function(){ d.phase=v; d.sel=null; }); });
-    $('b-base').onclick=function(){ ctx.change(function(){ d.seed++; d.g = d.kind==='binario'?SudokuCore.binGenerate(d.n, d.seed):SudokuCore.base(d.n); d.hide=grid0(d.n); }); };
+    $('b-base').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); d.g = d.kind==='binario'?SudokuCore.binGenerate(d.n, d.seed):SudokuCore.base(d.n); d.hide=grid0(d.n); }); };
     $('b-empty').onclick=function(){ ctx.change(function(){ d.g=grid0(d.n); d.hide=grid0(d.n); d.phase='costruisci'; }); setSeg('s-phase','costruisci'); };
     $('b-mix').onclick=function(){ ctx.change(function(){ me.shuffle(d); }); };
     $('pad').addEventListener('click', function(e){ var b=e.target.closest('[data-p]'); if(!b||!d.sel) return; var v=+b.dataset.p; ctx.change(function(){ d.g[d.sel[0]][d.sel[1]]=v; }); });
@@ -5428,7 +5434,7 @@ TOOLS.sudoku = {
       if(d.phase==='togli'){ if(!d.g[p[0]][p[1]]) return; ctx.change(function(){ d.hide[p[0]][p[1]] = d.hide[p[0]][p[1]]?0:1; }); }
       else ctx.quiet(function(){ d.sel=p; }); });
   },
-  shuffle:function(d){ var n=d.n, rnd=makeRng(d.seed=(d.seed||1)+7), g=d.g, h=d.hide;
+  shuffle:function(d){ var n=d.n, rnd=makeRng(d.seed=nextSeed(d.seed)), g=d.g, h=d.hide;
     function perm(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)), x=a[i]; a[i]=a[j]; a[j]=x; } return a; }
     function range(k){ var a=[]; for(var i=0;i<k;i++) a.push(i); return a; }
     var symMap = d.kind==='binario' ? (rnd()<0.5?[0,1,2]:[0,2,1]) : [0].concat(perm(range(n)).map(function(x){ return x+1; }));
@@ -5698,10 +5704,10 @@ TOOLS.mahjong = {
     onSeg('s-lay', function(v){ ctx.change(function(){ if(v==='mio' && !d.custom.length) d.custom=M.LAYOUTS.prima.pos.map(function(p){ return p.slice(); }); if(v==='nuova' && !(d.gen&&d.gen.length)) d.gen=M.genLayout(d.genN||144, d.seed)||M.LAYOUTS.tartaruga.pos.map(function(p){ return p.slice(); }); d.layout=v; d.z=0; if(d.mode==='gioca') me.newDeal(d); else if(v!=='mio'){ d.custom=me.pos(d).map(function(p){ return p.slice(); }); d.layout='mio'; } }); setSeg('s-lay',d.layout); var gg=$('mj-gen'); if(gg) gg.hidden=d.layout!=='nuova'; });
     onSeg('s-diff', function(v){ ctx.change(function(){ d.diff=+v; me.newDeal(d); }); });
     onSeg('s-genN', function(v){ ctx.change(function(){ d.genN=+v; d.gen=M.genLayout(d.genN, d.seed)||d.gen; me.newDeal(d); }); });
-    $('b-gen').onclick=function(){ ctx.change(function(){ d.seed++; d.gen=M.genLayout(d.genN||144, d.seed)||d.gen; me.newDeal(d); }); };
+    $('b-gen').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); d.gen=M.genLayout(d.genN||144, d.seed)||d.gen; me.newDeal(d); }); };
     $('c-simple').onchange=function(e){ ctx.quiet(function(){ d.simple=e.target.checked; }); };
     $('c-hi').onchange=function(e){ ctx.quiet(function(){ d.hi=e.target.checked; }); };
-    $('b-deal').onclick=function(){ ctx.change(function(){ d.seed++; me.newDeal(d); }); };
+    $('b-deal').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); me.newDeal(d); }); };
     $('b-hint').onclick=function(){ if(!d.faces) return; if((d.usedH||0)>=me.limits(d).h){ toast("No hints left for this game"); return; } var mv=M.moves(me.pos(d),d.faces,d.alive); ctx.quiet(function(){ d.hint=mv.length?mv[Math.floor(Math.random()*mv.length)]:null; if(mv.length) d.usedH=(d.usedH||0)+1; }); if(!mv.length) toast("No free pairs: press Shuffle the remaining tiles"); };
     $('b-shuffle').onclick=function(){ if(!d.faces) return; if((d.usedS||0)>=me.limits(d).s){ toast(me.limits(d).s?"No shuffles left for this game":"You can't shuffle at this level: use Undo"); return; } var nf=M.reshuffle(me.pos(d),d.faces,d.alive,(d.seed+d.moves)*7+1); if(nf) ctx.change(function(){ d.faces=nf; d.sel=null; d.hint=null; d.usedS=(d.usedS||0)+1; }); else toast("I can't shuffle these tiles"); };
     $('mj-crea').addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b) return;
@@ -5822,7 +5828,7 @@ TOOLS.logica = {
     onSeg('s-lev', function(v){ ctx.change(function(){ d.level=+v; fixK(); }); me.syncSide(ctx); });
     onSeg('s-people', function(v){ ctx.change(function(){ d.people=+v; }); });
     $('c-team').onchange=function(e){ ctx.change(function(){ d.team=e.target.checked; }); };
-    $('b-new').onclick=function(){ ctx.change(function(){ d.seed++; }); };
+    $('b-new').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); }); };
     me.catForm(ctx);
   },
   puzzle:function(d){ var k=[d.n,d.k,d.level,d.seed].join('|'); if(d.pz && d.pzKey===k) return d.pz; if(TOOLS.logica._k!==k){ TOOLS.logica._k=k; var p=null; for(var t=0;t<5 && !p;t++) p=LogicCore.generate(d.n, d.k, d.seed*101+t, { level:d.level, nums:TOOLS.logica.nums(d) }); TOOLS.logica._p=p; } return TOOLS.logica._p; },
@@ -5900,7 +5906,7 @@ TOOLS.spezzati = {
   steps:["Choose the level: more traps mean more need to notice the others.","Press New pieces until you like them; Check confirms it can be solved.","Print on card: each piece carries the letter of its envelope, so it can be put back in order after use.","Cut out the pieces and put them in envelopes A, B, C, D, E.","Read the script and lead the debriefing."],
   init:function(){ return { seed:1, diff:'medio' }; },
   side:function(ctx){ return "<div class=\"panel\"><h3>Level</h3>"+seg('s-diff',[['facile',"Few traps"],['medio',"Medium"],['difficile',"Many traps"]],ctx.d.diff)+"<div class=\"row\"><button class=\"btn primary\" id=\"b-new\">New pieces</button></div><p class=\"evidence\" id=\"sq-info\"></p></div>"; },
-  bind:function(ctx){ var d=ctx.d; onSeg('s-diff', function(v){ ctx.quiet(function(){ d.diff=v; }); }); $('b-new').onclick=function(){ ctx.quiet(function(){ d.seed++; }); }; },
+  bind:function(ctx){ var d=ctx.d; onSeg('s-diff', function(v){ ctx.quiet(function(){ d.diff=v; }); }); $('b-new').onclick=function(){ ctx.quiet(function(){ d.seed=nextSeed(d.seed); }); }; },
   gen:function(d){ var k=d.seed+'|'+d.diff; if(TOOLS.spezzati._k===k) return TOOLS.spezzati._g; var lim={ facile:[2,8], medio:[6,16], difficile:[14,99] }[d.diff], best=null;
     for(var t=0;t<30;t++){ var g=SquaresCore.generate(d.seed*53+t); if(!g) continue; if(g.traps>=lim[0] && g.traps<=lim[1]){ best=g; break; } if(!best || Math.abs(g.traps-lim[0])<Math.abs(best.traps-lim[0])) best=g; }
     TOOLS.spezzati._k=k; TOOLS.spezzati._g=best; return best; },
@@ -6055,7 +6061,7 @@ TOOLS.profilo = {
   bind:function(ctx){ var d=ctx.d;
     onSeg('s-sc', function(v){ ctx.quiet(function(){ d.sc=v; }); }); onSeg('s-p', function(v){ ctx.quiet(function(){ d.p=+v; }); }); onSeg('s-lev', function(v){ ctx.quiet(function(){ d.lev=+v; }); });
     $('c-coll').onchange=function(e){ ctx.quiet(function(){ d.collect=e.target.checked; }); };
-    $('b-new').onclick=function(){ ctx.quiet(function(){ d.seed++; }); }; },
+    $('b-new').onclick=function(){ ctx.quiet(function(){ d.seed=nextSeed(d.seed); }); }; },
   gen:function(d){ var k=[d.sc,d.p,d.lev,d.seed].join('|'), me=TOOLS.profilo; if(me._k===k) return me._g; var g=null;
     for(var t=0;t<20;t++){ g=HiddenCore.make(d.sc,d.p,d.lev,d.seed*13+t); if(HiddenCore.verify(g).ok) break; }
     me._k=k; me._g=g; return g; },
@@ -6145,7 +6151,7 @@ var S=TOOLS.sudoku={
       if(d.phase==='gioca'){ if(!d.hide[r][c]) return; ctx.change(function(){ var key=r+','+c; if(d.noteMode && v){ d.notes[key]=(d.notes[key]||0)^(1<<v); d.play[r][c]=0; } else { d.play[r][c]=v; delete d.notes[key]; } }); }
       else ctx.change(function(){ d.g[r][c]=v; }); });
     $('ph-box').addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b) return;
-      if(b.id==='b-base') ctx.change(function(){ d.seed++; S.fresh(d); });
+      if(b.id==='b-base') ctx.change(function(){ d.seed=nextSeed(d.seed); S.fresh(d); });
       else if(b.id==='b-empty') ctx.change(function(){ d.g=grid0(d.n); d.hide=grid0(d.n); d.play=grid0(d.n); d.notes={}; });
       else if(b.id==='b-mix') ctx.change(function(){ S.shuffle(d); });
       else if(b.id==='b-dig'){ var bad=S.issues(d); if(bad.length || d.g.some(function(r){ return r.indexOf(0)>=0; })){ toast("First complete a correct grid"); return; }
@@ -6166,7 +6172,7 @@ var S=TOOLS.sudoku={
   puzzle:function(d){ return d.g.map(function(r,i){ return r.map(function(v,j){ return d.hide[i][j]?0:v; }); }); },
   autoNotes:function(d){ var n=d.n, U=S.U(d), cur=d.g.map(function(r,i){ return r.map(function(v,j){ return d.hide[i][j]?d.play[i][j]:v; }); }), a=SudokuX.flat(cur);
     for(var k=0;k<n*n;k++){ var r=Math.floor(k/n), c=k%n; if(!d.hide[r][c] || d.play[r][c]) continue; var m=0; for(var v=1;v<=n;v++) m|=(1<<v); if(U._M) m&=U._M[k]; U.forEach(function(u){ if(u.indexOf(k)<0) return; u.forEach(function(q){ if(a[q]) m&=~(1<<a[q]); }); }); d.notes[r+','+c]=m; } },
-  shuffle:function(d){ var n=d.n, rnd=makeRng(d.seed=(d.seed||1)+7), g=d.g, h=d.hide;
+  shuffle:function(d){ var n=d.n, rnd=makeRng(d.seed=nextSeed(d.seed)), g=d.g, h=d.hide;
     function perm(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)), x=a[i]; a[i]=a[j]; a[j]=x; } return a; }
     function range(k){ var a=[]; for(var i=0;i<k;i++) a.push(i); return a; }
     var symMap = d.kind==='binario' ? (rnd()<0.5?[0,1,2]:[0,2,1]) : [0].concat(perm(range(n)).map(function(x){ return x+1; }));
@@ -6454,7 +6460,7 @@ function make(kind){ var K=KINDS[kind], T={ id:kind==='futo'?'futoshiki':kind===
       if(k==='diag'){ ctx.quiet(function(){ d.ex=Object.assign({}, d.ex||{}); d.ex.diag=on; }); regen(); }
       else ctx.change(function(){ d.ex=Object.assign({}, d.ex||{}); d.ex[k]=on; }); };
     onSeg('g-lev', function(v){ ctx.quiet(function(){ d.lev=+v; }); });
-    $('g-new').onclick=function(){ ctx.quiet(function(){ d.seed++; }); regen(); };
+    $('g-new').onclick=function(){ ctx.quiet(function(){ d.seed=nextSeed(d.seed); }); regen(); };
     // 3.51: “Indizi minimi” a piccoli passi. Prima lavorava tutto in una volta: nell'Hexadoku (16×16) la pagina restava
     // ferma più di due minuti (trovato dalla prova “andata e ritorno”). Ora lavora su una copia, un controllo alla volta,
     // lascia respirare la pagina fra un passo e l'altro, mostra a che punto è e si ferma dopo 25 secondi dicendo quanti
@@ -6792,10 +6798,10 @@ TOOLS.kakuro = {
     "<div class=\"panel\"><h3>Numbers</h3><div class=\"row\"><button class=\"btn primary\" id=\"b-make\">Create the numbers</button><button class=\"btn\" id=\"b-other\">Other numbers</button></div><label class=\"check\"><input type=\"checkbox\" id=\"c-sol\""+(d.showSol?' checked':'')+"> Show the solution on screen</label><div id=\"kk-msg\" aria-live=\"polite\"></div></div>"; },
   syncSide:function(ctx){ setSeg('s-n',ctx.d.n); $('c-sym').checked=ctx.d.sym; $('c-sol').checked=ctx.d.showSol; },
   bind:function(ctx){ var d=ctx.d, me=TOOLS.kakuro;
-    onSeg('s-n', function(v){ ctx.change(function(){ d.n=+v; d.seed++; d.grid=KakuroCore.shape(d.n,d.seed,5)||d.grid; d.made=null; }); });
+    onSeg('s-n', function(v){ ctx.change(function(){ d.n=+v; d.seed=nextSeed(d.seed); d.grid=KakuroCore.shape(d.n,d.seed,5)||d.grid; d.made=null; }); });
     $('c-sym').onchange=function(e){ ctx.quiet(function(){ d.sym=e.target.checked; }); };
     $('c-sol').onchange=function(e){ ctx.quiet(function(){ d.showSol=e.target.checked; }); };
-    $('b-shape').onclick=function(){ ctx.change(function(){ d.seed++; var g=KakuroCore.shape(d.n,d.seed,5); if(g) d.grid=g; d.made=null; }); };
+    $('b-shape').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); var g=KakuroCore.shape(d.n,d.seed,5); if(g) d.grid=g; d.made=null; }); };
     function make(next){ var m=$('kk-msg'); if(KakuroCore.problems(d.grid).length){ m.innerHTML=warnMsg("First fix the shape.","There are white runs of a single square (outlined in red)."); return; }
       if(!KakuroCore.runs(d.grid).list.length){ m.innerHTML=warnMsg("The grid is all black.","Tap a few squares to make them white: runs of at least 2 squares are needed."); return; }
       m.innerHTML="<div class=\"note waiting\" role=\"status\"><span class=\"spin\" aria-hidden=\"true\"></span> Looking for the numbers… This may take a few seconds.</div>";
@@ -6870,7 +6876,7 @@ TOOLS.ponti = {
     onSeg('s-n', function(v){ ctx.change(function(){ d.w=d.h=+v; d.isl=[]; d.br={}; d.sel=null; }); });
     onSeg('s-mode', function(v){ ctx.quiet(function(){ d.mode=v; d.sel=null; }); });
     $('b-clr').onclick=function(){ ctx.change(function(){ d.isl=[]; d.br={}; }); };
-    $('b-gen').onclick=function(){ var m=$('hs-msg'); m.innerHTML=infoMsg("Looking for a puzzle with a single solution…",''); setTimeout(function(){ var n=Math.round(d.w*d.h*0.18), g=null; for(var t=0;t<4&&!g;t++) g=HashiCore.generate(d.w,d.h,n,(d.seed=d.seed+1)*31+t);
+    $('b-gen').onclick=function(){ var m=$('hs-msg'); m.innerHTML=infoMsg("Looking for a puzzle with a single solution…",''); setTimeout(function(){ var n=Math.round(d.w*d.h*0.18), g=null; for(var t=0;t<4&&!g;t++) g=HashiCore.generate(d.w,d.h,n,(d.seed=nextSeed(d.seed))*31+t);
       if(g){ ctx.change(function(){ d.isl=g.isl; d.br=g.bridges; d.sel=null; }); m.innerHTML=okMsg("Done: "+g.isl.length+" islands, unique solution.",''); } else m.innerHTML=warnMsg("I didn't find a suitable puzzle.","Try again."); },20); };
     ctx.work.addEventListener('click', function(e){ var t=e.target.closest('[data-rc]'); if(!t) return; var p=t.dataset.rc.split(',').map(Number), i=d.isl.findIndex(function(q){ return q.r===p[0]&&q.c===p[1]; }), key=ctx.shared?'pl':'br';
       if(d.mode==='isole' && !ctx.shared){ ctx.change(function(){ if(i>=0){ d.isl.splice(i,1); d.br={}; } else d.isl.push({ r:p[0], c:p[1] }); }); return; }
@@ -6993,7 +6999,7 @@ var M=TOOLS.memory={
   bind:function(ctx){ var d=ctx.d;
     onSeg('s-kind', function(v){ ctx.change(function(){ d.kind=v; d.match=MATCH[v][0][0]; M.autofill(d); }); M.matchBox(ctx); M.list(ctx); });
     onSeg('s-n', function(v){ ctx.change(function(){ d.n=+v; M.autofill(d); }); M.list(ctx); if(d.kind==='disegni' && +v>SYMS.length) toast("Number of pictures: "+SYMS.length+": some pairs still need completing"); });
-    $('b-auto').onclick=function(){ ctx.change(function(){ d.seed++; M.autofill(d); }); M.list(ctx); };
+    $('b-auto').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); M.autofill(d); }); M.list(ctx); };
     $('c-back').onchange=function(e){ d.back=e.target.checked; ctx.persist(); };
     $('c-tri').onchange=function(e){ ctx.change(function(){ d.tri=e.target.checked; if(d.tri && d.match!=='uguali'){ d.match='uguali'; M.autofill(d); } }); M.matchBox(ctx); M.list(ctx); if(d.tri) toast("In triples the cards of the group are all identical"); };
     $('b-addp').onclick=function(){ ctx.change(function(){ var last=d.pairs[d.pairs.length-1]||{a:{t:''},b:{t:''}}; d.pairs.push(JSON.parse(JSON.stringify(last))); d.n=d.pairs.length; }); M.list(ctx); };
@@ -7124,7 +7130,7 @@ TOOLS.sequenze = {
       var x={ mode:corsi?'corsi':'colori', seed:+d.seed||1, pads:corsi?9:(+d.pads||6), start:+d.from||2, target:+d.to||8, speed:corsi?1000:800, back:corsi?!!d.back:false };
       Object.keys(d).forEach(function(k){ if(k!=='title' && k!=='dedica') delete d[k]; }); Object.assign(d, x); },
     prepare:function(d){ d.len=d.start; d.lives=3; d.phase='ready'; d.input=[]; d.lit=-1; d.best=0; d.round=0; TOOLS.sequenze.play.newSeq(d); },
-    newSeq:function(d){ var rnd=makeRng(d.seed*131+d.len*17+d.round*7+(3-d.lives)*1009), s=[], last=-1;
+    newSeq:function(d){ var rnd=rngMix(d.seed*131+d.len*17, d.round*7+(3-d.lives)*1009), s=[], last=-1;
       while(s.length<d.len){ var p=Math.floor(rnd()*d.pads); if(p===last) continue; if(d.mode==='corsi' && s.indexOf(p)>=0 && s.length<d.pads) continue; s.push(p); last=p; } d.seq=s; },
     side:function(){ return '<div class="panel"><div id="sq-stat" class="explain"></div></div>'; },
     svg:function(d){ var W=520, H=d.mode==='corsi'?420:520, s='<svg class="main" viewBox="0 0 '+W+' '+H+"\" xmlns=\"http://www.w3.org/2000/svg\" role=\"group\" aria-label=\"Buttons\" style=\"max-width:520px;touch-action:manipulation\">";
@@ -7176,8 +7182,8 @@ K.bind=function(ctx){ var d=ctx.d;
   onSeg('s-k', function(v){ ctx.change(function(){ d.k=Math.min(+v, d.n-1); K.pick(d); }); K.list(ctx); });
   $('c-mix').onchange=function(e){ ctx.change(function(){ d.mix=e.target.checked; K.pick(d); }); K.list(ctx); };
   $('c-words').onchange=function(e){ ctx.change(function(){ d.words=e.target.checked; d.items=d.items.map(function(o){ return d.words?{ t:o.sym?STK[o.sym].n:(o.t||'') }:{ sym:STK_IDS[0] }; }); if(!d.words) K.fill(d); }); K.list(ctx); };
-  $('b-kfill').onclick=function(){ ctx.change(function(){ d.seed++; K.fill(d); }); K.list(ctx); };
-  $('b-kmiss').onclick=function(){ ctx.change(function(){ d.seed++; K.pick(d); }); K.list(ctx); };
+  $('b-kfill').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); K.fill(d); }); K.list(ctx); };
+  $('b-kmiss').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); K.pick(d); }); K.list(ctx); };
   var L=$('k-list');
   L.addEventListener('change', function(e){ var t=e.target;
     if(t.dataset.ki) ctx.change(function(){ d.items[+t.dataset.ki]={ sym:t.value }; });
@@ -7214,7 +7220,7 @@ function makeCrea(T, corsi){
   T.bind=function(ctx){ var d=ctx.d; if(!corsi) onSeg('s-pads', function(v){ ctx.change(function(){ d.pads=+v; }); });
     onSeg('s-to', function(v){ ctx.change(function(){ d.to=+v; }); }); onSeg('s-per', function(v){ ctx.change(function(){ d.per=+v; }); });
     if(corsi) $('c-back').onchange=function(e){ ctx.change(function(){ d.back=e.target.checked; }); };
-    $('b-sq').onclick=function(){ ctx.change(function(){ d.seed++; }); }; };
+    $('b-sq').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); }); }; };
   T.board=function(d, nums){ if(corsi){ var W=600, H=480, s='<svg class="main" viewBox="0 0 '+W+' '+H+"\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Board of blocks\"><rect x=\"2\" y=\"2\" width=\""+(W-4)+'" height="'+(H-4)+'" rx="14" fill="#fff" stroke="#55606e" stroke-width="2"/>';
       window.CORSI_POS.forEach(function(p,i){ var x=24+p[0]*(W-130), y=24+p[1]*(H-130); s+='<rect x="'+x+'" y="'+y+'" width="80" height="80" rx="10" fill="#1f5fa8"/>'+(nums?txt(x+40,y+40,String(i+1),40,{anchor:'middle',base:'central',fill:'#fff',weight:700}):''); });
       return s+'</svg>'; }
@@ -7358,8 +7364,8 @@ T.bind=function(ctx){ var d=ctx.d, list=function(){ T.list(d); };
   onSeg('s-ln', function(v){ ctx.change(function(){ d.n=+v; T.fill(d); }); list(); });
   $('c-lsim').onchange=function(e){ ctx.change(function(){ d.sim=e.target.checked; T.refillDis(d); }); list(); };
   $('c-lone').onchange=function(e){ ctx.change(function(){ d.one=e.target.checked; }); };
-  $('b-lfill').onclick=function(){ ctx.change(function(){ d.seed++; T.fill(d); }); list(); };
-  $('b-ldis').onclick=function(){ ctx.change(function(){ d.seed++; T.refillDis(d); }); list(); };
+  $('b-lfill').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); T.fill(d); }); list(); };
+  $('b-ldis').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); T.refillDis(d); }); list(); };
   ['ls-w','ls-d'].forEach(function(id){ $(id).addEventListener('input', function(e){ var t=e.target; if(!t.dataset.lk) return; d[t.dataset.lk][+t.dataset.li]=t.value; ctx.persist(); ctx.render(); }); });
   list(); };
 T.render=function(ctx){ var d=ctx.d, p=ctx.ui.printing, w=d.words.filter(function(x){ return norm(x); });
@@ -7394,7 +7400,7 @@ T.extraPage=function(ctx){ var d=ctx.d; return "<div class=\"titles\"><h2>Which 
    caselle che attraversi (“quattro, cinque”), non “uno, due”. Qui, prima di spostarti, tocchi la casella dove arriverai:
    se sbagli, l'app conta con te; dopo due tentativi ti mostra la casella giusta, così non si accumulano errori. */
 (function(){
-function rngAt(seed, k){ return makeRng(seed*97+k*131+7)(); }
+function rngAt(seed, k){ return rand2(seed*97+7, k); }
 function val(d, i){ return d.back ? d.to-(i-1) : d.from+(i-1); }          // numero scritto sulla casella i (1…N)
 function count(d){ return d.to-d.from+1; }
 function roll(d){ return 1+Math.floor(rngAt(d.seed, d.turn)*d.faces); }
@@ -7615,7 +7621,7 @@ T.side=function(ctx){ var d=ctx.d; return "<div class=\"panel\"><h3>Up to</h3>"+
 T.bind=function(ctx){ var d=ctx.d;
   onSeg('s-dmm', function(v){ ctx.change(function(){ d.max=+v; }); });
   ctx.work.parentNode && document.querySelectorAll('[data-dr]').forEach(function(c){ c.onchange=function(){ ctx.change(function(){ var k=c.dataset.dr, i=d.reps.indexOf(k); if(c.checked && i<0) d.reps.push(k); if(!c.checked && i>=0) d.reps.splice(i,1); }); }; });
-  $('b-dmnew').onclick=function(){ ctx.change(function(){ d.seed++; }); }; };
+  $('b-dmnew').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); }); }; };
 T.tiles=function(d){ return d.reps.length ? set(d.max, d.reps, d.seed) : []; };
 T.render=function(ctx){ var d=ctx.d, p=ctx.ui.printing, S=T.tiles(d);
   ctx.work.innerHTML=(p?"<p class=\"keyline\">Number dominoes from 0 to "+d.max+": cut out the "+S.length+" tiles along the lines.</p>":'<p class="note">'+S.length+" tiles, from 0 to "+d.max+'.</p>')+'<div class="dm-cut">'+S.map(function(t){ return tile(t); }).join('')+'</div>'; };
@@ -7694,7 +7700,7 @@ TOOLS.sfide={ id:'sfide', title:"Challenges for those who want more", defTitle:"
     "<div class=\"panel\"><h3>Your records</h3><div id=\"sf-rec\"></div></div>"; },
   bind:function(ctx){ var d=ctx.d;
     onSeg('s-sfc', function(v){ ctx.change(function(){ d.ch=v; if(!d.x[v]) d.x[v]=make(v, d.seed); }); });
-    $('b-sfnew').onclick=function(){ ctx.change(function(){ d.seed++; d.x[d.ch]=make(d.ch, d.seed); }); };
+    $('b-sfnew').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); d.x[d.ch]=make(d.ch, d.seed); }); };
     $('b-sfall').onclick=function(){ ctx.change(function(){ var x=d.x[d.ch], n=CH[d.ch].n; if(x.show) x.show=g0(n,true); else { x.hs=g0(n,true); x.vs=g0(n,true); } }); };
     ctx.work.addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b) return; var x=d.x[d.ch];
       if(b.dataset.sf){ var p=b.dataset.sf.split(',').map(Number); ctx.change(function(){ x.show[p[0]][p[1]]=!x.show[p[0]][p[1]]; }); }
@@ -8038,7 +8044,7 @@ function pgOf(id){ return PG.filter(function(x){ return x.id===id; })[0]; }
 function offered(d){ return (d.pgs&&d.pgs.length?d.pgs:['esp','inv','can']).map(pgOf).filter(Boolean); }
 function sceneOf(d, i){ var T=themeOf(d); return i<d.scenes.length ? T.sc[d.scenes[i]] : T.fin; }
 function target(d, i, k){ var sc=sceneOf(d,i); return Math.max(2, Math.min(9, d.base+sc.a[k][2]+(i===d.scenes.length?1:0))); }
-function roll(d, step){ return 1+Math.floor(makeRng(d.seed*7919+step*104729+13)()*6); }
+function roll(d, step){ return 1+Math.floor(rand2(d.seed*7919+13, step)*6); }
 function solved(d){ return d.phase==='fine' && d.win; }
 function dieSVG(n, sz){ var s=sz||64, r=s*0.09, P={1:[[2,2]],2:[[1,1],[3,3]],3:[[1,1],[2,2],[3,3]],4:[[1,1],[3,1],[1,3],[3,3]],5:[[1,1],[3,1],[2,2],[1,3],[3,3]],6:[[1,1],[3,1],[1,2],[3,2],[1,3],[3,3]]}[n]||[];
   return '<svg viewBox="0 0 '+s+' '+s+'" width="'+s+'" height="'+s+"\" role=\"img\" aria-label=\"Die: "+n+'"><rect x="2" y="2" width="'+(s-4)+'" height="'+(s-4)+'" rx="'+(s*0.18)+'" fill="#fff" stroke="#1b2735" stroke-width="3"/>'+P.map(function(p){ return '<circle cx="'+(p[0]*s/4)+'" cy="'+(p[1]*s/4)+'" r="'+r+'" fill="#1b2735"/>'; }).join('')+'</svg>'; }
@@ -8149,7 +8155,7 @@ var T={ id:'avventura', title:"Dice adventure", defTitle:"Our adventure", ev:'pl
       if(b.dataset.rvdel!=null){ i=+b.dataset.rvdel; ctx.change(function(){ if(st.sc.length>1) st.sc.splice(i,1); syncMia(d); }); T.scenesSide(ctx); return; }
       if(b.dataset.rvup!=null || b.dataset.rvdown!=null){ i=+(b.dataset.rvup!=null?b.dataset.rvup:b.dataset.rvdown); var j=b.dataset.rvup!=null?i-1:i+1; if(j<0||j>=st.sc.length) return; ctx.change(function(){ var t=st.sc[i]; st.sc[i]=st.sc[j]; st.sc[j]=t; }); } });
     onSeg('rv-lv', function(v){ ctx.change(function(){ var o=R.LV[+v]; d.level=+v; d.base=o.base; d.en=o.en; }); T.scenesSide(ctx); });
-    $('rv-mix').onclick=function(){ ctx.change(function(){ var n=Math.max(2,d.scenes.length); d.seed=(d.seed||1)+1; var idx=R.theme(d.theme).sc.map(function(_,i){ return i; }), r=makeRng(d.seed*97+3);
+    $('rv-mix').onclick=function(){ ctx.change(function(){ var n=Math.max(2,d.scenes.length); d.seed=nextSeed(d.seed); var idx=R.theme(d.theme).sc.map(function(_,i){ return i; }), r=makeRng(d.seed*97+3);
       for(var i=idx.length-1;i>0;i--){ var j=Math.floor(r()*(i+1)), t=idx[i]; idx[i]=idx[j]; idx[j]=t; } d.scenes=idx.slice(0,n).sort(function(a,b){ return a-b; }); }); T.scenesSide(ctx); };
     $('rv-sc').addEventListener('change', function(e){ var i=+e.target.dataset.sc; if(isNaN(i)) return; ctx.change(function(){ var s=d.scenes.filter(function(x){ return x!==i; }); if(e.target.checked) s.push(i); d.scenes=s.sort(function(a,b){ return a-b; }); }); });
     $('rv-pg').addEventListener('change', function(e){ var id=e.target.dataset.pgc; if(!id) return; ctx.change(function(){ var s=d.pgs.filter(function(x){ return x!==id; }); if(e.target.checked) s.push(id); d.pgs=R.PG.map(function(p){ return p.id; }).filter(function(x){ return s.indexOf(x)>=0; }); }); });
@@ -8321,7 +8327,7 @@ var D=TOOLS.differenze={
     onSeg('s-bg', function(v){ if(v==='foto'){ $('f-photo').click(); return; } ctx.change(function(){ d.bg=v; }); });
     onSeg('s-tool', function(v){ ctx.quiet(function(){ d.tool=v; d.sel=null; }); D.selTools(ctx); });
     $('f-photo').onchange=function(e){ var file=e.target.files[0]; if(!file) return; var rd=new FileReader(); rd.onload=function(){ var im=new Image(); im.onload=function(){ var c=document.createElement('canvas'); c.width=c.height=P; var g=c.getContext('2d'), k=Math.max(P/im.width,P/im.height); g.drawImage(im,(P-im.width*k)/2,(P-im.height*k)/2,im.width*k,im.height*k); var url=c.toDataURL('image/jpeg',0.8); ctx.change(function(){ d.bg='foto'; d.photo=url; }); setSeg('s-bg','foto'); }; im.src=rd.result; }; rd.readAsDataURL(file); };
-    $('b-prop').onclick=function(){ ctx.change(function(){ d.seed++; D.propose(d); }); };
+    $('b-prop').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); D.propose(d); }); };
     $('b-empty').onclick=function(){ ctx.change(function(){ d.left=[]; d.right=null; d.sel=null; }); };
     document.querySelector('.stkpick').addEventListener('click', function(e){ var b=e.target.closest('[data-pick]'); if(!b) return; d.pick=b.dataset.pick; d.tool='metti'; setSeg('s-tool','metti'); document.querySelectorAll('.stkpick .btn').forEach(function(x){ x.classList.toggle('on', x===b); }); ctx.persist(); });
     $('sel-tools').addEventListener('click', function(e){ var b=e.target.closest('[data-act],[data-col]'); if(!b) return; var arr=D.items(d), it=arr.filter(function(x){ return x.id===d.sel; })[0]; if(!it) return;

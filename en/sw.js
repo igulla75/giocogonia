@@ -4,7 +4,7 @@
 // - If a file is missing offline, the answer is 503 (never the app page in place of another file).
 // - This service worker only touches caches whose name starts with "giocogonia-en": the Italian app
 //   in the parent folder keeps its own caches (and its service worker leaves /en/ alone).
-const CACHE = 'giocogonia-en-v1';
+const CACHE = 'giocogonia-en-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 const fresh = u => new Request(u, { cache: 'reload' });
 
