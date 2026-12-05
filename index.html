@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!doctype html>
 <html lang="it">
 <head>
@@ -311,6 +310,13 @@ body.haspad #app{padding-bottom:140px}.bench.game #work svg{max-height:calc(100s
 .pn-tok.cp{top:3px;right:3px;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:16px solid #d35400}
 .pn-turn{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .pn-die{width:72px;height:72px;flex:none}
+.oca-dice{ display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.oca-die{ border:3px solid; border-radius:12px; padding:6px 8px; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:92px; background:var(--card); }
+.oca-die.turn{ box-shadow:0 0 0 3px #f4a300; }
+.oca-die .nm{ font-weight:700; font-size:.92em; }
+.oca-die .nodie{ font-size:.85em; color:var(--muted, #555); text-align:center; }
+.oca-evt{ border:3px solid; border-left-width:10px; border-radius:12px; padding:10px 12px; margin:8px 0; background:#fff8e1; color:#1b2735; }
+.oca-evt .what{ font-size:1.08em; font-weight:700; }
 @media (max-width:560px){.pn-board{gap:3px}.pn-sq{padding:4px 0;border-radius:6px;border-width:1.5px}.pn-sq b{font-size:1em}.pn-sq b.w3{font-size:.78em;letter-spacing:-.03em}.pn-dots{max-width:40px}.pn-dots i{width:4px;height:4px}.pn-tok{width:10px;height:10px}.pn-tok.cp{border-left-width:6px;border-right-width:6px;border-bottom-width:10px}}
 @media print{.pn-sq{border-color:#000;min-height:56px}.pn-sq.said,.pn-sq.end{background:none}}
 
@@ -633,6 +639,14 @@ var MandalaCore = (function(){
 })();
 /* ===== Generatore pseudo-casuale riproducibile ===== */
 function makeRng(seed){ var s = (seed>>>0) || 1; return function(){ s ^= s<<13; s>>>=0; s ^= s>>>17; s ^= s<<5; s>>>=0; return s/4294967296; }; }
+/* 3.63: per i dadi serve un numero diverso per ogni tiro. Il primo numero di makeRng con semi vicini (seme, seme+131, …)
+   è quasi uguale: nel percorso dei numeri il dado dava 1 per venti tiri di fila. Qui seme e numero del tiro passano
+   per un rimescolamento dei bit (finalizzatore di MurmurHash3): ogni tiro è indipendente e la partita resta ripetibile. */
+function rand2(a, b){ var x=(Math.imul(a>>>0,0x9E3779B1) ^ Math.imul(((b>>>0)+0x7F4A7C15)>>>0,0x85EBCA77))>>>0;
+  x^=x>>>16; x=Math.imul(x,0x85EBCA6B)>>>0; x^=x>>>13; x=Math.imul(x,0xC2B2AE35)>>>0; x^=x>>>16; return (x>>>0)/4294967296; }
+/* semi vicini (seme e seme+1) danno a makeRng un primo numero quasi uguale: per i turni e per «Nuova…» il seme passa prima da rand2 */
+function rngMix(a, b){ return makeRng(Math.floor(rand2(a, b)*4294967296)||1); }
+function nextSeed(s){ return 1+Math.floor(rand2((s||1)>>>0, 0x5EED)*2147483646); }
 
 /* ===== Parole: cruciverba, crucipuzzle, anagrammi ===== */
 var WordCore = (function(){
@@ -2291,7 +2305,7 @@ function renderHome(){
     });
     html += '</div></section>';
   });
-  html += '</div><p class="note">Le etichette (studi controllati, studi preliminari, per analogia) dicono che tipo di studi esiste oggi su ciascun tipo di gioco. Nessun gioco è una cura: può accompagnare, non sostituire, l’aiuto di un professionista. I tuoi lavori restano su questo dispositivo e non vengono inviati a nessuno. Il dizionario italiano viene dalle «Liste di parole italiane» di Francesco Napoletano (licenza MIT). Giocogonia versione 3.61.</p>';
+  html += '</div><p class="note">Le etichette (studi controllati, studi preliminari, per analogia) dicono che tipo di studi esiste oggi su ciascun tipo di gioco. Nessun gioco è una cura: può accompagnare, non sostituire, l’aiuto di un professionista. I tuoi lavori restano su questo dispositivo e non vengono inviati a nessuno. Il dizionario italiano viene dalle «Liste di parole italiane» di Francesco Napoletano (licenza MIT). Giocogonia versione 3.64.</p>';
   app.innerHTML = html;
 }
 
@@ -5153,7 +5167,7 @@ TOOLS.motivi = {
     onSeg('s-tiles', function(v){ ctx.change(function(){ d.tiles=+v; d.guides=[]; }); });
     onSeg('s-width', function(v){ d.width=+v; ctx.persist(); });
     $('c-smooth').onchange=function(e){ d.smooth=e.target.checked; ctx.persist(); };
-    $('b-guides').onclick=function(){ ctx.change(function(){ d.seed=(d.seed||1)+1; var rnd=makeRng(d.seed*977); d.guides=me.tileRects(d.tiles).map(function(t){ var x=t[0], y=t[1], s=t[2], out=[];
+    $('b-guides').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); var rnd=makeRng(d.seed*977); d.guides=me.tileRects(d.tiles).map(function(t){ var x=t[0], y=t[1], s=t[2], out=[];
       for(var i=0;i<2;i++){ var a=[x, y+s*(0.2+0.6*rnd())], b=[x+s, y+s*(0.2+0.6*rnd())]; if(i===1){ a=[x+s*(0.2+0.6*rnd()), y]; b=[x+s*(0.2+0.6*rnd()), y+s]; }
         var cx=x+s*(0.2+0.6*rnd()), cy=y+s*(0.2+0.6*rnd()); out.push('M'+a[0].toFixed(0)+' '+a[1].toFixed(0)+'Q'+cx.toFixed(0)+' '+cy.toFixed(0)+' '+b[0].toFixed(0)+' '+b[1].toFixed(0)); }
       return out.join(''); }); }); };
@@ -5706,7 +5720,7 @@ TOOLS.cruciverba = {
   layout:function(d){ var k=d.text+'|'+d.seed; if(TOOLS.cruciverba._k!==k){ TOOLS.cruciverba._k=k; TOOLS.cruciverba._r=WordCore.crossword(WordCore.parseLines(d.text,[' - ',' – ',':','=']), d.seed); } return TOOLS.cruciverba._r; },
   bind:function(ctx){ var d=ctx.d;
     ctx.field('t-words', function(){ return d.text; }, function(v){ d.text=v; });
-    $('b-reseed').onclick=function(){ ctx.change(function(){ d.seed=(d.seed||1)+1; }); };
+    $('b-reseed').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); }); };
     onSeg('s-style', function(v){ ctx.change(function(){ d.style=v; }); });
     $('c-letters').onchange=function(e){ d.letters=e.target.checked; ctx.persist(); ctx.render(); };
   },
@@ -5841,7 +5855,7 @@ TOOLS.crucipuzzle = {
     $('c-diag').onchange=function(e){ ctx.change(function(){ d.diag=e.target.checked; }); };
     $('c-back').onchange=function(e){ ctx.change(function(){ d.back=e.target.checked; }); };
     $('c-sol').onchange=function(e){ d.sol=e.target.checked; ctx.persist(); ctx.render(); };
-    $('b-reseed').onclick=function(){ ctx.change(function(){ d.seed=(d.seed||1)+1; }); };
+    $('b-reseed').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); }); };
   },
   svg:function(d, sol){ var r=TOOLS.crucipuzzle.gen(d), cs=60, n=r.n;
     var s='<svg class="main" viewBox="-6 -6 '+(n*cs+12)+' '+(n*cs+12)+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Griglia del crucipuzzle"><rect x="-4" y="-4" width="'+(n*cs+8)+'" height="'+(n*cs+8)+'" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>';
@@ -5875,7 +5889,7 @@ TOOLS.anagrammi = {
   bind:function(ctx){ var d=ctx.d;
     ctx.field('t-ana', function(){ return d.ana; }, function(v){ d.ana=v; });
     ctx.field('t-ind', function(){ return d.ind; }, function(v){ d.ind=v; });
-    $('b-reseed').onclick=function(){ ctx.change(function(){ d.seed=(d.seed||1)+1; }); };
+    $('b-reseed').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); }); };
   },
   items:function(d){ var ana=WordCore.parseLines(d.ana,[' - ',' – ',':']).filter(function(x){ return x.word.length>=2; }).map(function(x,i){ return { word:x.word, hint:x.extra, mix:WordCore.shuffleWord(x.word, d.seed*31+i*7+1) }; });
     var ind=String(d.ind||'').split('\n').map(function(l){ var k=l.indexOf('|'); return k>0?{ q:l.slice(0,k).trim(), a:l.slice(k+1).trim() }:{ q:l.trim(), a:'' }; }).filter(function(x){ return x.q; });
@@ -5937,7 +5951,7 @@ TOOLS.sudoku = {
     onSeg('s-kind', function(v){ me.reset(ctx, v, v==='binario'?6:4); });
     onSeg('s-sym', function(v){ ctx.change(function(){ d.sym=v; }); });
     onSeg('s-phase', function(v){ ctx.change(function(){ d.phase=v; d.sel=null; }); });
-    $('b-base').onclick=function(){ ctx.change(function(){ d.seed++; d.g = d.kind==='binario'?SudokuCore.binGenerate(d.n, d.seed):SudokuCore.base(d.n); d.hide=grid0(d.n); }); };
+    $('b-base').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); d.g = d.kind==='binario'?SudokuCore.binGenerate(d.n, d.seed):SudokuCore.base(d.n); d.hide=grid0(d.n); }); };
     $('b-empty').onclick=function(){ ctx.change(function(){ d.g=grid0(d.n); d.hide=grid0(d.n); d.phase='costruisci'; }); setSeg('s-phase','costruisci'); };
     $('b-mix').onclick=function(){ ctx.change(function(){ me.shuffle(d); }); };
     $('pad').addEventListener('click', function(e){ var b=e.target.closest('[data-p]'); if(!b||!d.sel) return; var v=+b.dataset.p; ctx.change(function(){ d.g[d.sel[0]][d.sel[1]]=v; }); });
@@ -5945,7 +5959,7 @@ TOOLS.sudoku = {
       if(d.phase==='togli'){ if(!d.g[p[0]][p[1]]) return; ctx.change(function(){ d.hide[p[0]][p[1]] = d.hide[p[0]][p[1]]?0:1; }); }
       else ctx.quiet(function(){ d.sel=p; }); });
   },
-  shuffle:function(d){ var n=d.n, rnd=makeRng(d.seed=(d.seed||1)+7), g=d.g, h=d.hide;
+  shuffle:function(d){ var n=d.n, rnd=makeRng(d.seed=nextSeed(d.seed)), g=d.g, h=d.hide;
     function perm(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)), x=a[i]; a[i]=a[j]; a[j]=x; } return a; }
     function range(k){ var a=[]; for(var i=0;i<k;i++) a.push(i); return a; }
     var symMap = d.kind==='binario' ? (rnd()<0.5?[0,1,2]:[0,2,1]) : [0].concat(perm(range(n)).map(function(x){ return x+1; }));
@@ -6383,7 +6397,7 @@ TOOLS.schema = {
     onSeg('s-tier', function(v){ ctx.quiet(function(){ d.minTier=+v; }); });
     $('c-sym').onchange=function(e){ ctx.quiet(function(){ d.sym=e.target.checked; }); };
     $('b-clearl').onclick=function(){ ctx.change(function(){ d.grid=d.grid.map(function(r){ return r.replace(/[A-Z]/g,'.'); }); }); };
-    $('b-pattern').onclick=function(){ ctx.change(function(){ d.seed++; d.grid=FillCore.blacks(d.n, d.seed, d.n<=7?0.12:d.n<=9?0.14:0.17, d.n<=9?7:d.n<=13?8:9); d.defs={}; d.sel=null; }); };
+    $('b-pattern').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); d.grid=FillCore.blacks(d.n, d.seed, d.n<=7?0.12:d.n<=9?0.14:0.17, d.n<=9?7:d.n<=13?8:9); d.defs={}; d.sel=null; }); };
     ctx.work.tabIndex=0;
     ctx.work.addEventListener('click', function(e){ var c=e.target.closest('[data-rc]'); if(!c) return; var p=c.dataset.rc.split(',').map(Number), r=p[0], k=p[1];
       if(d.mode==='nere'){ ctx.change(function(){ var b=d.grid[r][k]==='#', v=b?'.':'#'; setCell(d.grid,r,k,v); if(d.sym) setCell(d.grid,d.n-1-r,d.n-1-k,v); }); return; }
@@ -6406,7 +6420,7 @@ TOOLS.schema = {
       setTimeout(function(){ var t0=Date.now(), res=null, k=0, tier=d.minTier, fell=false;
         while(Date.now()-t0<5000){ if(tier===2 && Date.now()-t0>1800){ tier=1; fell=true; }
           res=FillCore.fill(d.grid, (tier===2 && Date.now()-t0<1200) ? FillCore.clean(Dict.D) : Dict.D, { minTier:tier, seed:d.seed*31+(k++), budget:25000 }); if(res.ok) break; }
-        if(res && res.ok){ var rare=0; ctx.change(function(){ d.grid=res.grid; d.seed++; });
+        if(res && res.ok){ var rare=0; ctx.change(function(){ d.grid=res.grid; d.seed=nextSeed(d.seed); });
           TOOLS.schema.words(d).forEach(function(x){ if(Dict.D.tier(x.w)===1) rare++; });
           m.innerHTML=okMsg('Fatto.', (fell&&rare?'Per far quadrare lo schema ho usato anche '+rare+' parole meno comuni. ':'')+'Se una parola non ti piace, cancellala e premi di nuovo: troverò altro.'); }
         else m.innerHTML=warnMsg('Non ho trovato parole che stiano bene insieme.','Togli qualche lettera scritta o aggiungi una casella nera dove le parole sono più lunghe.');
@@ -6491,7 +6505,7 @@ TOOLS.lettere = {
     ctx.field('f-base', function(){ return d.base; }, function(v){ d.base=v.toUpperCase(); d.chosen=[]; });
     onSeg('s-min', function(v){ ctx.change(function(){ d.minLen=+v; }); });
     onSeg('s-lev', function(v){ ctx.change(function(){ d.lev=+v; }); });
-    $('b-shuf').onclick=function(){ ctx.change(function(){ d.seed++; }); };
+    $('b-shuf').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); }); };
     $('b-prop').onclick=function(){ Dict.load().then(function(D){ var rnd=makeRng(Date.now()%99991), best=null, bn=0;
       for(var t=0;t<25;t++){ var L=6+Math.floor(rnd()*2), pool=D.lenList(L,3).length?D.lenList(L,3):D.lenList(L,2), w=D.words[pool[Math.floor(rnd()*pool.length)]], n=D.subwords(w,3,2).length; if(n>bn){ bn=n; best=w; } }
       if(best){ ctx.change(function(){ d.base=best; d.chosen=[]; }); $('f-base').value=best; } }); };
@@ -6689,10 +6703,10 @@ TOOLS.mahjong = {
     onSeg('s-lay', function(v){ ctx.change(function(){ if(v==='mio' && !d.custom.length) d.custom=M.LAYOUTS.prima.pos.map(function(p){ return p.slice(); }); if(v==='nuova' && !(d.gen&&d.gen.length)) d.gen=M.genLayout(d.genN||144, d.seed)||M.LAYOUTS.tartaruga.pos.map(function(p){ return p.slice(); }); d.layout=v; d.z=0; if(d.mode==='gioca') me.newDeal(d); else if(v!=='mio'){ d.custom=me.pos(d).map(function(p){ return p.slice(); }); d.layout='mio'; } }); setSeg('s-lay',d.layout); var gg=$('mj-gen'); if(gg) gg.hidden=d.layout!=='nuova'; });
     onSeg('s-diff', function(v){ ctx.change(function(){ d.diff=+v; me.newDeal(d); }); });
     onSeg('s-genN', function(v){ ctx.change(function(){ d.genN=+v; d.gen=M.genLayout(d.genN, d.seed)||d.gen; me.newDeal(d); }); });
-    $('b-gen').onclick=function(){ ctx.change(function(){ d.seed++; d.gen=M.genLayout(d.genN||144, d.seed)||d.gen; me.newDeal(d); }); };
+    $('b-gen').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); d.gen=M.genLayout(d.genN||144, d.seed)||d.gen; me.newDeal(d); }); };
     $('c-simple').onchange=function(e){ ctx.quiet(function(){ d.simple=e.target.checked; }); };
     $('c-hi').onchange=function(e){ ctx.quiet(function(){ d.hi=e.target.checked; }); };
-    $('b-deal').onclick=function(){ ctx.change(function(){ d.seed++; me.newDeal(d); }); };
+    $('b-deal').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); me.newDeal(d); }); };
     $('b-hint').onclick=function(){ if(!d.faces) return; if((d.usedH||0)>=me.limits(d).h){ toast('Suggerimenti finiti per questa partita'); return; } var mv=M.moves(me.pos(d),d.faces,d.alive); ctx.quiet(function(){ d.hint=mv.length?mv[Math.floor(Math.random()*mv.length)]:null; if(mv.length) d.usedH=(d.usedH||0)+1; }); if(!mv.length) toast('Nessuna coppia libera: premi Rimescola le rimaste'); };
     $('b-shuffle').onclick=function(){ if(!d.faces) return; if((d.usedS||0)>=me.limits(d).s){ toast(me.limits(d).s?'Rimescolate finite per questa partita':'In questo livello non si può rimescolare: usa Annulla'); return; } var nf=M.reshuffle(me.pos(d),d.faces,d.alive,(d.seed+d.moves)*7+1); if(nf) ctx.change(function(){ d.faces=nf; d.sel=null; d.hint=null; d.usedS=(d.usedS||0)+1; }); else toast('Non riesco a rimescolare queste tessere'); };
     $('mj-crea').addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b) return;
@@ -6813,7 +6827,7 @@ TOOLS.logica = {
     onSeg('s-lev', function(v){ ctx.change(function(){ d.level=+v; fixK(); }); me.syncSide(ctx); });
     onSeg('s-people', function(v){ ctx.change(function(){ d.people=+v; }); });
     $('c-team').onchange=function(e){ ctx.change(function(){ d.team=e.target.checked; }); };
-    $('b-new').onclick=function(){ ctx.change(function(){ d.seed++; }); };
+    $('b-new').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); }); };
     me.catForm(ctx);
   },
   puzzle:function(d){ var k=[d.n,d.k,d.level,d.seed].join('|'); if(d.pz && d.pzKey===k) return d.pz; if(TOOLS.logica._k!==k){ TOOLS.logica._k=k; var p=null; for(var t=0;t<5 && !p;t++) p=LogicCore.generate(d.n, d.k, d.seed*101+t, { level:d.level, nums:TOOLS.logica.nums(d) }); TOOLS.logica._p=p; } return TOOLS.logica._p; },
@@ -6890,7 +6904,7 @@ TOOLS.spezzati = {
   steps:['Scegli il livello: più trappole significano più bisogno di accorgersi degli altri.','Premi Nuovi pezzi finché ti piace; Controlla conferma che si può risolvere.','Stampa su cartoncino: ogni pezzo porta la lettera della sua busta, così si rimette in ordine dopo l’uso.','Ritaglia e metti i pezzi nelle buste A, B, C, D, E.','Leggi il copione e conduci il debriefing.'],
   init:function(){ return { seed:1, diff:'medio' }; },
   side:function(ctx){ return '<div class="panel"><h3>Livello</h3>'+seg('s-diff',[['facile','Poche trappole'],['medio','Medio'],['difficile','Molte trappole']],ctx.d.diff)+'<div class="row"><button class="btn primary" id="b-new">Nuovi pezzi</button></div><p class="evidence" id="sq-info"></p></div>'; },
-  bind:function(ctx){ var d=ctx.d; onSeg('s-diff', function(v){ ctx.quiet(function(){ d.diff=v; }); }); $('b-new').onclick=function(){ ctx.quiet(function(){ d.seed++; }); }; },
+  bind:function(ctx){ var d=ctx.d; onSeg('s-diff', function(v){ ctx.quiet(function(){ d.diff=v; }); }); $('b-new').onclick=function(){ ctx.quiet(function(){ d.seed=nextSeed(d.seed); }); }; },
   gen:function(d){ var k=d.seed+'|'+d.diff; if(TOOLS.spezzati._k===k) return TOOLS.spezzati._g; var lim={ facile:[2,8], medio:[6,16], difficile:[14,99] }[d.diff], best=null;
     for(var t=0;t<30;t++){ var g=SquaresCore.generate(d.seed*53+t); if(!g) continue; if(g.traps>=lim[0] && g.traps<=lim[1]){ best=g; break; } if(!best || Math.abs(g.traps-lim[0])<Math.abs(best.traps-lim[0])) best=g; }
     TOOLS.spezzati._k=k; TOOLS.spezzati._g=best; return best; },
@@ -7045,7 +7059,7 @@ TOOLS.profilo = {
   bind:function(ctx){ var d=ctx.d;
     onSeg('s-sc', function(v){ ctx.quiet(function(){ d.sc=v; }); }); onSeg('s-p', function(v){ ctx.quiet(function(){ d.p=+v; }); }); onSeg('s-lev', function(v){ ctx.quiet(function(){ d.lev=+v; }); });
     $('c-coll').onchange=function(e){ ctx.quiet(function(){ d.collect=e.target.checked; }); };
-    $('b-new').onclick=function(){ ctx.quiet(function(){ d.seed++; }); }; },
+    $('b-new').onclick=function(){ ctx.quiet(function(){ d.seed=nextSeed(d.seed); }); }; },
   gen:function(d){ var k=[d.sc,d.p,d.lev,d.seed].join('|'), me=TOOLS.profilo; if(me._k===k) return me._g; var g=null;
     for(var t=0;t<20;t++){ g=HiddenCore.make(d.sc,d.p,d.lev,d.seed*13+t); if(HiddenCore.verify(g).ok) break; }
     me._k=k; me._g=g; return g; },
@@ -7135,7 +7149,7 @@ var S=TOOLS.sudoku={
       if(d.phase==='gioca'){ if(!d.hide[r][c]) return; ctx.change(function(){ var key=r+','+c; if(d.noteMode && v){ d.notes[key]=(d.notes[key]||0)^(1<<v); d.play[r][c]=0; } else { d.play[r][c]=v; delete d.notes[key]; } }); }
       else ctx.change(function(){ d.g[r][c]=v; }); });
     $('ph-box').addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b) return;
-      if(b.id==='b-base') ctx.change(function(){ d.seed++; S.fresh(d); });
+      if(b.id==='b-base') ctx.change(function(){ d.seed=nextSeed(d.seed); S.fresh(d); });
       else if(b.id==='b-empty') ctx.change(function(){ d.g=grid0(d.n); d.hide=grid0(d.n); d.play=grid0(d.n); d.notes={}; });
       else if(b.id==='b-mix') ctx.change(function(){ S.shuffle(d); });
       else if(b.id==='b-dig'){ var bad=S.issues(d); if(bad.length || d.g.some(function(r){ return r.indexOf(0)>=0; })){ toast('Prima completa una griglia corretta'); return; }
@@ -7156,7 +7170,7 @@ var S=TOOLS.sudoku={
   puzzle:function(d){ return d.g.map(function(r,i){ return r.map(function(v,j){ return d.hide[i][j]?0:v; }); }); },
   autoNotes:function(d){ var n=d.n, U=S.U(d), cur=d.g.map(function(r,i){ return r.map(function(v,j){ return d.hide[i][j]?d.play[i][j]:v; }); }), a=SudokuX.flat(cur);
     for(var k=0;k<n*n;k++){ var r=Math.floor(k/n), c=k%n; if(!d.hide[r][c] || d.play[r][c]) continue; var m=0; for(var v=1;v<=n;v++) m|=(1<<v); if(U._M) m&=U._M[k]; U.forEach(function(u){ if(u.indexOf(k)<0) return; u.forEach(function(q){ if(a[q]) m&=~(1<<a[q]); }); }); d.notes[r+','+c]=m; } },
-  shuffle:function(d){ var n=d.n, rnd=makeRng(d.seed=(d.seed||1)+7), g=d.g, h=d.hide;
+  shuffle:function(d){ var n=d.n, rnd=makeRng(d.seed=nextSeed(d.seed)), g=d.g, h=d.hide;
     function perm(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)), x=a[i]; a[i]=a[j]; a[j]=x; } return a; }
     function range(k){ var a=[]; for(var i=0;i<k;i++) a.push(i); return a; }
     var symMap = d.kind==='binario' ? (rnd()<0.5?[0,1,2]:[0,2,1]) : [0].concat(perm(range(n)).map(function(x){ return x+1; }));
@@ -7444,7 +7458,7 @@ function make(kind){ var K=KINDS[kind], T={ id:kind==='futo'?'futoshiki':kind===
       if(k==='diag'){ ctx.quiet(function(){ d.ex=Object.assign({}, d.ex||{}); d.ex.diag=on; }); regen(); }
       else ctx.change(function(){ d.ex=Object.assign({}, d.ex||{}); d.ex[k]=on; }); };
     onSeg('g-lev', function(v){ ctx.quiet(function(){ d.lev=+v; }); });
-    $('g-new').onclick=function(){ ctx.quiet(function(){ d.seed++; }); regen(); };
+    $('g-new').onclick=function(){ ctx.quiet(function(){ d.seed=nextSeed(d.seed); }); regen(); };
     // 3.51: «Indizi minimi» a piccoli passi. Prima lavorava tutto in una volta: nell'Hexadoku (16×16) la pagina restava
     // ferma più di due minuti (trovato dalla prova «andata e ritorno»). Ora lavora su una copia, un controllo alla volta,
     // lascia respirare la pagina fra un passo e l'altro, mostra a che punto è e si ferma dopo 25 secondi dicendo quanti
@@ -7782,10 +7796,10 @@ TOOLS.kakuro = {
     '<div class="panel"><h3>Numeri</h3><div class="row"><button class="btn primary" id="b-make">Crea i numeri</button><button class="btn" id="b-other">Altri numeri</button></div><label class="check"><input type="checkbox" id="c-sol"'+(d.showSol?' checked':'')+'> Mostra la soluzione sullo schermo</label><div id="kk-msg" aria-live="polite"></div></div>'; },
   syncSide:function(ctx){ setSeg('s-n',ctx.d.n); $('c-sym').checked=ctx.d.sym; $('c-sol').checked=ctx.d.showSol; },
   bind:function(ctx){ var d=ctx.d, me=TOOLS.kakuro;
-    onSeg('s-n', function(v){ ctx.change(function(){ d.n=+v; d.seed++; d.grid=KakuroCore.shape(d.n,d.seed,5)||d.grid; d.made=null; }); });
+    onSeg('s-n', function(v){ ctx.change(function(){ d.n=+v; d.seed=nextSeed(d.seed); d.grid=KakuroCore.shape(d.n,d.seed,5)||d.grid; d.made=null; }); });
     $('c-sym').onchange=function(e){ ctx.quiet(function(){ d.sym=e.target.checked; }); };
     $('c-sol').onchange=function(e){ ctx.quiet(function(){ d.showSol=e.target.checked; }); };
-    $('b-shape').onclick=function(){ ctx.change(function(){ d.seed++; var g=KakuroCore.shape(d.n,d.seed,5); if(g) d.grid=g; d.made=null; }); };
+    $('b-shape').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); var g=KakuroCore.shape(d.n,d.seed,5); if(g) d.grid=g; d.made=null; }); };
     function make(next){ var m=$('kk-msg'); if(KakuroCore.problems(d.grid).length){ m.innerHTML=warnMsg('Prima sistema la forma.','Ci sono tratti bianchi di una sola casella (bordati di rosso).'); return; }
       if(!KakuroCore.runs(d.grid).list.length){ m.innerHTML=warnMsg('La griglia è tutta nera.','Tocca qualche casella per farla diventare bianca: servono tratti di almeno 2 caselle.'); return; }
       m.innerHTML='<div class="note waiting" role="status"><span class="spin" aria-hidden="true"></span> Sto cercando i numeri… Può volerci qualche secondo.</div>';
@@ -7860,7 +7874,7 @@ TOOLS.ponti = {
     onSeg('s-n', function(v){ ctx.change(function(){ d.w=d.h=+v; d.isl=[]; d.br={}; d.sel=null; }); });
     onSeg('s-mode', function(v){ ctx.quiet(function(){ d.mode=v; d.sel=null; }); });
     $('b-clr').onclick=function(){ ctx.change(function(){ d.isl=[]; d.br={}; }); };
-    $('b-gen').onclick=function(){ var m=$('hs-msg'); m.innerHTML=infoMsg('Sto cercando uno schema con una sola soluzione…',''); setTimeout(function(){ var n=Math.round(d.w*d.h*0.18), g=null; for(var t=0;t<4&&!g;t++) g=HashiCore.generate(d.w,d.h,n,(d.seed=d.seed+1)*31+t);
+    $('b-gen').onclick=function(){ var m=$('hs-msg'); m.innerHTML=infoMsg('Sto cercando uno schema con una sola soluzione…',''); setTimeout(function(){ var n=Math.round(d.w*d.h*0.18), g=null; for(var t=0;t<4&&!g;t++) g=HashiCore.generate(d.w,d.h,n,(d.seed=nextSeed(d.seed))*31+t);
       if(g){ ctx.change(function(){ d.isl=g.isl; d.br=g.bridges; d.sel=null; }); m.innerHTML=okMsg('Fatto: '+g.isl.length+' isole, soluzione unica.',''); } else m.innerHTML=warnMsg('Non ho trovato uno schema adatto.','Riprova.'); },20); };
     ctx.work.addEventListener('click', function(e){ var t=e.target.closest('[data-rc]'); if(!t) return; var p=t.dataset.rc.split(',').map(Number), i=d.isl.findIndex(function(q){ return q.r===p[0]&&q.c===p[1]; }), key=ctx.shared?'pl':'br';
       if(d.mode==='isole' && !ctx.shared){ ctx.change(function(){ if(i>=0){ d.isl.splice(i,1); d.br={}; } else d.isl.push({ r:p[0], c:p[1] }); }); return; }
@@ -7938,7 +7952,7 @@ TOOLS.cifrato = {
   bind:function(ctx){ var d=ctx.d, me=TOOLS.cifrato; if([7,9,11].indexOf(d.n)<0) d.n=me.init().n;
     Dict.load().then(function(){ if(!d.grid){ var d0=me.init(); Object.keys(d0).forEach(function(k){ if(d[k]===undefined || d[k]===null && d0[k]!==null) d[k]=d0[k]; }); if(!(+d.n>=5)) d.n=d0.n; d.seed=+d.seed||1; try{ $('b-new').click(); }catch(e){ ctx.broken=true; } } }, function(){ dictStatus($('cf-msg'),DICT_FAIL); });
     onSeg('s-n', function(v){ ctx.quiet(function(){ d.n=+v; }); });
-    $('b-new').onclick=function(){ if(!Dict.D){ toast('Il dizionario si sta caricando'); return; } d.seed++; var g=FillCore.blacks(d.n, d.seed, d.n<=7?0.12:d.n<=9?0.14:0.17, d.n<=9?7:8), r=null, t0=Date.now(), k=0; while(Date.now()-t0<4000){ r=FillCore.fill(g, Dict.D, { minTier:1, seed:d.seed*13+(k++), budget:25000 }); if(r.ok) break; }
+    $('b-new').onclick=function(){ if(!Dict.D){ toast('Il dizionario si sta caricando'); return; } d.seed=nextSeed(d.seed); var g=FillCore.blacks(d.n, d.seed, d.n<=7?0.12:d.n<=9?0.14:0.17, d.n<=9?7:8), r=null, t0=Date.now(), k=0; while(Date.now()-t0<4000){ r=FillCore.fill(g, Dict.D, { minTier:1, seed:d.seed*13+(k++), budget:25000 }); if(r.ok) break; }
       if(r && r.ok) me.build(ctx, r.grid); else $('cf-msg').innerHTML=warnMsg('Non ho trovato parole adatte.','Riprova.'); };
     $('b-mine').onclick=function(){ var s=state.drafts.schema; if(!s || s.grid.join('').indexOf('.')>=0){ toast('Prima completa un cruciverba a schema'); return; } d.n=s.n; me.build(ctx, s.grid.slice()); };
     $('b-more').onclick=function(){ if(!d.map) return; var miss=Object.keys(d.map).filter(function(c){ return !d.given[d.map[c]]; }); if(!miss.length) return; var c=miss[Math.floor(Math.random()*miss.length)]; ctx.change(function(){ d.given[d.map[c]]=c; d.extra++; }); };
@@ -8066,7 +8080,7 @@ var M=TOOLS.memory={
   bind:function(ctx){ var d=ctx.d;
     onSeg('s-kind', function(v){ ctx.change(function(){ d.kind=v; d.match=MATCH[v][0][0]; M.autofill(d); }); M.matchBox(ctx); M.list(ctx); });
     onSeg('s-n', function(v){ ctx.change(function(){ d.n=+v; M.autofill(d); }); M.list(ctx); if(d.kind==='disegni' && +v>SYMS.length) toast('I disegni sono '+SYMS.length+': alcune coppie restano da completare'); });
-    $('b-auto').onclick=function(){ ctx.change(function(){ d.seed++; M.autofill(d); }); M.list(ctx); };
+    $('b-auto').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); M.autofill(d); }); M.list(ctx); };
     $('c-back').onchange=function(e){ d.back=e.target.checked; ctx.persist(); };
     $('c-tri').onchange=function(e){ ctx.change(function(){ d.tri=e.target.checked; if(d.tri && d.match!=='uguali'){ d.match='uguali'; M.autofill(d); } }); M.matchBox(ctx); M.list(ctx); if(d.tri) toast('Nelle terne le carte del gruppo sono tutte uguali'); };
     $('b-addp').onclick=function(){ ctx.change(function(){ var last=d.pairs[d.pairs.length-1]||{a:{t:''},b:{t:''}}; d.pairs.push(JSON.parse(JSON.stringify(last))); d.n=d.pairs.length; }); M.list(ctx); };
@@ -8197,7 +8211,7 @@ TOOLS.sequenze = {
       var x={ mode:corsi?'corsi':'colori', seed:+d.seed||1, pads:corsi?9:(+d.pads||6), start:+d.from||2, target:+d.to||8, speed:corsi?1000:800, back:corsi?!!d.back:false };
       Object.keys(d).forEach(function(k){ if(k!=='title' && k!=='dedica') delete d[k]; }); Object.assign(d, x); },
     prepare:function(d){ d.len=d.start; d.lives=3; d.phase='ready'; d.input=[]; d.lit=-1; d.best=0; d.round=0; TOOLS.sequenze.play.newSeq(d); },
-    newSeq:function(d){ var rnd=makeRng(d.seed*131+d.len*17+d.round*7+(3-d.lives)*1009), s=[], last=-1;
+    newSeq:function(d){ var rnd=rngMix(d.seed*131+d.len*17, d.round*7+(3-d.lives)*1009), s=[], last=-1;
       while(s.length<d.len){ var p=Math.floor(rnd()*d.pads); if(p===last) continue; if(d.mode==='corsi' && s.indexOf(p)>=0 && s.length<d.pads) continue; s.push(p); last=p; } d.seq=s; },
     side:function(){ return '<div class="panel"><div id="sq-stat" class="explain"></div></div>'; },
     svg:function(d){ var W=520, H=d.mode==='corsi'?420:520, s='<svg class="main" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Pulsanti" style="max-width:520px;touch-action:manipulation">';
@@ -8249,8 +8263,8 @@ K.bind=function(ctx){ var d=ctx.d;
   onSeg('s-k', function(v){ ctx.change(function(){ d.k=Math.min(+v, d.n-1); K.pick(d); }); K.list(ctx); });
   $('c-mix').onchange=function(e){ ctx.change(function(){ d.mix=e.target.checked; K.pick(d); }); K.list(ctx); };
   $('c-words').onchange=function(e){ ctx.change(function(){ d.words=e.target.checked; d.items=d.items.map(function(o){ return d.words?{ t:o.sym?STK[o.sym].n:(o.t||'') }:{ sym:STK_IDS[0] }; }); if(!d.words) K.fill(d); }); K.list(ctx); };
-  $('b-kfill').onclick=function(){ ctx.change(function(){ d.seed++; K.fill(d); }); K.list(ctx); };
-  $('b-kmiss').onclick=function(){ ctx.change(function(){ d.seed++; K.pick(d); }); K.list(ctx); };
+  $('b-kfill').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); K.fill(d); }); K.list(ctx); };
+  $('b-kmiss').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); K.pick(d); }); K.list(ctx); };
   var L=$('k-list');
   L.addEventListener('change', function(e){ var t=e.target;
     if(t.dataset.ki) ctx.change(function(){ d.items[+t.dataset.ki]={ sym:t.value }; });
@@ -8287,7 +8301,7 @@ function makeCrea(T, corsi){
   T.bind=function(ctx){ var d=ctx.d; if(!corsi) onSeg('s-pads', function(v){ ctx.change(function(){ d.pads=+v; }); });
     onSeg('s-to', function(v){ ctx.change(function(){ d.to=+v; }); }); onSeg('s-per', function(v){ ctx.change(function(){ d.per=+v; }); });
     if(corsi) $('c-back').onchange=function(e){ ctx.change(function(){ d.back=e.target.checked; }); };
-    $('b-sq').onclick=function(){ ctx.change(function(){ d.seed++; }); }; };
+    $('b-sq').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); }); }; };
   T.board=function(d, nums){ if(corsi){ var W=600, H=480, s='<svg class="main" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tavola dei blocchi"><rect x="2" y="2" width="'+(W-4)+'" height="'+(H-4)+'" rx="14" fill="#fff" stroke="#55606e" stroke-width="2"/>';
       window.CORSI_POS.forEach(function(p,i){ var x=24+p[0]*(W-130), y=24+p[1]*(H-130); s+='<rect x="'+x+'" y="'+y+'" width="80" height="80" rx="10" fill="#1f5fa8"/>'+(nums?txt(x+40,y+40,String(i+1),40,{anchor:'middle',base:'central',fill:'#fff',weight:700}):''); });
       return s+'</svg>'; }
@@ -8431,8 +8445,8 @@ T.bind=function(ctx){ var d=ctx.d, list=function(){ T.list(d); };
   onSeg('s-ln', function(v){ ctx.change(function(){ d.n=+v; T.fill(d); }); list(); });
   $('c-lsim').onchange=function(e){ ctx.change(function(){ d.sim=e.target.checked; T.refillDis(d); }); list(); };
   $('c-lone').onchange=function(e){ ctx.change(function(){ d.one=e.target.checked; }); };
-  $('b-lfill').onclick=function(){ ctx.change(function(){ d.seed++; T.fill(d); }); list(); };
-  $('b-ldis').onclick=function(){ ctx.change(function(){ d.seed++; T.refillDis(d); }); list(); };
+  $('b-lfill').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); T.fill(d); }); list(); };
+  $('b-ldis').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); T.refillDis(d); }); list(); };
   ['ls-w','ls-d'].forEach(function(id){ $(id).addEventListener('input', function(e){ var t=e.target; if(!t.dataset.lk) return; d[t.dataset.lk][+t.dataset.li]=t.value; ctx.persist(); ctx.render(); }); });
   list(); };
 T.render=function(ctx){ var d=ctx.d, p=ctx.ui.printing, w=d.words.filter(function(x){ return norm(x); });
@@ -8467,7 +8481,7 @@ T.extraPage=function(ctx){ var d=ctx.d; return '<div class="titles"><h2>Quali pa
    caselle che attraversi («quattro, cinque»), non «uno, due». Qui, prima di spostarti, tocchi la casella dove arriverai:
    se sbagli, l'app conta con te; dopo due tentativi ti mostra la casella giusta, così non si accumulano errori. */
 (function(){
-function rngAt(seed, k){ return makeRng(seed*97+k*131+7)(); }
+function rngAt(seed, k){ return rand2(seed*97+7, k); }
 function val(d, i){ return d.back ? d.to-(i-1) : d.from+(i-1); }          // numero scritto sulla casella i (1…N)
 function count(d){ return d.to-d.from+1; }
 function roll(d){ return 1+Math.floor(rngAt(d.seed, d.turn)*d.faces); }
@@ -8658,7 +8672,7 @@ TOOLS.tombola = {
           if(v===d.cur.n){ ctx.change(function(){ d.marked[v]=1; me.after(d, 'Giusto: '+opText(d.cur.op)+' fa '+v+'.'); }); return; }
           ctx.change(function(){ d.err++; d.msg = d.err>=2 ? 'Il risultato è '+d.cur.n+(has?': guarda il numero che lampeggia.':', che non è sulla tua cartella: premi «Non ce l’ho».') : 'Non ancora: '+opText(d.cur.op)+' non fa '+v+'. Rifai il conto.'; }); } });
       var v=$('c-tbv'); if(v) v.onchange=function(e){ ctx.quiet(function(){ d.voice=e.target.checked; }); }; },
-    draw:function(d){ var P=pool(d.L).filter(function(v){ return !d.drawn[v]; }); if(!P.length) return; var rnd=makeRng(d.seed*31+d.order.length*17+3), n=P[Math.floor(rnd()*P.length)];
+    draw:function(d){ var P=pool(d.L).filter(function(v){ return !d.drawn[v]; }); if(!P.length) return; var rnd=rngMix(d.seed*31+3, d.order.length), n=P[Math.floor(rnd()*P.length)];
       d.drawn[n]=1; d.order.push(n); d.cur={ n:n, op:opFor(n, d.L, rnd) }; d.err=0; d.msg=''; },
     after:function(d, msg){ var mine=best(d.mine, d.marked), cpu=best(d.cpu, d.drawn), k=LV[d.L].k;
       d.cur=null; d.err=0; d.msg=msg; if(mine.row===k) d.won='tu'; else if(cpu.row===k) d.won='cpu';
@@ -8682,7 +8696,7 @@ T.side=function(ctx){ var d=ctx.d; return '<div class="panel"><h3>Livello</h3>'+
 T.bind=function(ctx){ var d=ctx.d;
   onSeg('s-tbl', function(v){ ctx.change(function(){ d.L=+v; d.drawn={}; d.order=[]; d.cur=null; }); });
   onSeg('s-tbn', function(v){ ctx.change(function(){ d.n=+v; }); });
-  $('b-tbnew').onclick=function(){ ctx.change(function(){ d.seed++; }); };
+  $('b-tbnew').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); }); };
   $('b-tbx').onclick=function(){ var P=pool(d.L).filter(function(v){ return !d.drawn[v]; }); if(!P.length){ toast('Sono usciti tutti i numeri'); return; }
     ctx.change(function(){ var rnd=makeRng(Date.now()%1e9), n=P[Math.floor(rnd()*P.length)]; d.drawn[n]=1; d.order.push(n); d.cur={ n:n, op:opFor(n, d.L, rnd) }; });
     if(d.voice && typeof canSpeak!=='undefined' && canSpeak) speak(opSay(d.cur.op)); };
@@ -8818,7 +8832,7 @@ T.side=function(ctx){ var d=ctx.d; return '<div class="panel"><h3>Fino a</h3>'+s
 T.bind=function(ctx){ var d=ctx.d;
   onSeg('s-dmm', function(v){ ctx.change(function(){ d.max=+v; }); });
   ctx.work.parentNode && document.querySelectorAll('[data-dr]').forEach(function(c){ c.onchange=function(){ ctx.change(function(){ var k=c.dataset.dr, i=d.reps.indexOf(k); if(c.checked && i<0) d.reps.push(k); if(!c.checked && i>=0) d.reps.splice(i,1); }); }; });
-  $('b-dmnew').onclick=function(){ ctx.change(function(){ d.seed++; }); }; };
+  $('b-dmnew').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); }); }; };
 T.tiles=function(d){ return d.reps.length ? set(d.max, d.reps, d.seed) : []; };
 T.render=function(ctx){ var d=ctx.d, p=ctx.ui.printing, S=T.tiles(d);
   ctx.work.innerHTML=(p?'<p class="keyline">Domino dei numeri da 0 a '+d.max+': ritaglia le '+S.length+' tessere lungo le linee.</p>':'<p class="note">'+S.length+' tessere, da 0 a '+d.max+'.</p>')+'<div class="dm-cut">'+S.map(function(t){ return tile(t); }).join('')+'</div>'; };
@@ -8897,7 +8911,7 @@ TOOLS.sfide={ id:'sfide', title:'Sfide per chi vuole di più', defTitle:'Le mie 
     '<div class="panel"><h3>I tuoi record</h3><div id="sf-rec"></div></div>'; },
   bind:function(ctx){ var d=ctx.d;
     onSeg('s-sfc', function(v){ ctx.change(function(){ d.ch=v; if(!d.x[v]) d.x[v]=make(v, d.seed); }); });
-    $('b-sfnew').onclick=function(){ ctx.change(function(){ d.seed++; d.x[d.ch]=make(d.ch, d.seed); }); };
+    $('b-sfnew').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); d.x[d.ch]=make(d.ch, d.seed); }); };
     $('b-sfall').onclick=function(){ ctx.change(function(){ var x=d.x[d.ch], n=CH[d.ch].n; if(x.show) x.show=g0(n,true); else { x.hs=g0(n,true); x.vs=g0(n,true); } }); };
     ctx.work.addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b) return; var x=d.x[d.ch];
       if(b.dataset.sf){ var p=b.dataset.sf.split(',').map(Number); ctx.change(function(){ x.show[p[0]][p[1]]=!x.show[p[0]][p[1]]; }); }
@@ -9241,7 +9255,7 @@ function pgOf(id){ return PG.filter(function(x){ return x.id===id; })[0]; }
 function offered(d){ return (d.pgs&&d.pgs.length?d.pgs:['esp','inv','can']).map(pgOf).filter(Boolean); }
 function sceneOf(d, i){ var T=themeOf(d); return i<d.scenes.length ? T.sc[d.scenes[i]] : T.fin; }
 function target(d, i, k){ var sc=sceneOf(d,i); return Math.max(2, Math.min(9, d.base+sc.a[k][2]+(i===d.scenes.length?1:0))); }
-function roll(d, step){ return 1+Math.floor(makeRng(d.seed*7919+step*104729+13)()*6); }
+function roll(d, step){ return 1+Math.floor(rand2(d.seed*7919+13, step)*6); }
 function solved(d){ return d.phase==='fine' && d.win; }
 function dieSVG(n, sz){ var s=sz||64, r=s*0.09, P={1:[[2,2]],2:[[1,1],[3,3]],3:[[1,1],[2,2],[3,3]],4:[[1,1],[3,1],[1,3],[3,3]],5:[[1,1],[3,1],[2,2],[1,3],[3,3]],6:[[1,1],[3,1],[1,2],[3,2],[1,3],[3,3]]}[n]||[];
   return '<svg viewBox="0 0 '+s+' '+s+'" width="'+s+'" height="'+s+'" role="img" aria-label="Dado: '+n+'"><rect x="2" y="2" width="'+(s-4)+'" height="'+(s-4)+'" rx="'+(s*0.18)+'" fill="#fff" stroke="#1b2735" stroke-width="3"/>'+P.map(function(p){ return '<circle cx="'+(p[0]*s/4)+'" cy="'+(p[1]*s/4)+'" r="'+r+'" fill="#1b2735"/>'; }).join('')+'</svg>'; }
@@ -9352,7 +9366,7 @@ var T={ id:'avventura', title:'Avventura a dadi', defTitle:'La nostra avventura'
       if(b.dataset.rvdel!=null){ i=+b.dataset.rvdel; ctx.change(function(){ if(st.sc.length>1) st.sc.splice(i,1); syncMia(d); }); T.scenesSide(ctx); return; }
       if(b.dataset.rvup!=null || b.dataset.rvdown!=null){ i=+(b.dataset.rvup!=null?b.dataset.rvup:b.dataset.rvdown); var j=b.dataset.rvup!=null?i-1:i+1; if(j<0||j>=st.sc.length) return; ctx.change(function(){ var t=st.sc[i]; st.sc[i]=st.sc[j]; st.sc[j]=t; }); } });
     onSeg('rv-lv', function(v){ ctx.change(function(){ var o=R.LV[+v]; d.level=+v; d.base=o.base; d.en=o.en; }); T.scenesSide(ctx); });
-    $('rv-mix').onclick=function(){ ctx.change(function(){ var n=Math.max(2,d.scenes.length); d.seed=(d.seed||1)+1; var idx=R.theme(d.theme).sc.map(function(_,i){ return i; }), r=makeRng(d.seed*97+3);
+    $('rv-mix').onclick=function(){ ctx.change(function(){ var n=Math.max(2,d.scenes.length); d.seed=nextSeed(d.seed); var idx=R.theme(d.theme).sc.map(function(_,i){ return i; }), r=makeRng(d.seed*97+3);
       for(var i=idx.length-1;i>0;i--){ var j=Math.floor(r()*(i+1)), t=idx[i]; idx[i]=idx[j]; idx[j]=t; } d.scenes=idx.slice(0,n).sort(function(a,b){ return a-b; }); }); T.scenesSide(ctx); };
     $('rv-sc').addEventListener('change', function(e){ var i=+e.target.dataset.sc; if(isNaN(i)) return; ctx.change(function(){ var s=d.scenes.filter(function(x){ return x!==i; }); if(e.target.checked) s.push(i); d.scenes=s.sort(function(a,b){ return a-b; }); }); });
     $('rv-pg').addEventListener('change', function(e){ var id=e.target.dataset.pgc; if(!id) return; ctx.change(function(){ var s=d.pgs.filter(function(x){ return x!==id; }); if(e.target.checked) s.push(id); d.pgs=R.PG.map(function(p){ return p.id; }).filter(function(x){ return s.indexOf(x)>=0; }); }); });
@@ -9524,7 +9538,7 @@ var D=TOOLS.differenze={
     onSeg('s-bg', function(v){ if(v==='foto'){ $('f-photo').click(); return; } ctx.change(function(){ d.bg=v; }); });
     onSeg('s-tool', function(v){ ctx.quiet(function(){ d.tool=v; d.sel=null; }); D.selTools(ctx); });
     $('f-photo').onchange=function(e){ var file=e.target.files[0]; if(!file) return; var rd=new FileReader(); rd.onload=function(){ var im=new Image(); im.onload=function(){ var c=document.createElement('canvas'); c.width=c.height=P; var g=c.getContext('2d'), k=Math.max(P/im.width,P/im.height); g.drawImage(im,(P-im.width*k)/2,(P-im.height*k)/2,im.width*k,im.height*k); var url=c.toDataURL('image/jpeg',0.8); ctx.change(function(){ d.bg='foto'; d.photo=url; }); setSeg('s-bg','foto'); }; im.src=rd.result; }; rd.readAsDataURL(file); };
-    $('b-prop').onclick=function(){ ctx.change(function(){ d.seed++; D.propose(d); }); };
+    $('b-prop').onclick=function(){ ctx.change(function(){ d.seed=nextSeed(d.seed); D.propose(d); }); };
     $('b-empty').onclick=function(){ ctx.change(function(){ d.left=[]; d.right=null; d.sel=null; }); };
     document.querySelector('.stkpick').addEventListener('click', function(e){ var b=e.target.closest('[data-pick]'); if(!b) return; d.pick=b.dataset.pick; d.tool='metti'; setSeg('s-tool','metti'); document.querySelectorAll('.stkpick .btn').forEach(function(x){ x.classList.toggle('on', x===b); }); ctx.persist(); });
     $('sel-tools').addEventListener('click', function(e){ var b=e.target.closest('[data-act],[data-col]'); if(!b) return; var arr=D.items(d), it=arr.filter(function(x){ return x.id===d.sel; })[0]; if(!it) return;
@@ -10926,7 +10940,7 @@ var Installa=(function(){
     'android':['Tocca i <b>tre puntini</b> in alto a destra del browser.','Tocca <b>Installa app</b> oppure <b>Aggiungi a schermata Home</b>.','Conferma: l’icona di Giocogonia compare tra le tue app.'],
     'android-firefox':['Tocca i <b>tre puntini</b> del browser.','Tocca <b>Installa</b> oppure <b>Aggiungi alla schermata principale</b>.'],
     'mac-safari':['Nel menu <b>File</b> scegli <b>Aggiungi al Dock</b> (serve macOS Sonoma o più recente).','Oppure apri l’indirizzo con Chrome o Edge e usa il pulsante Installa.'],
-    'firefox':['Firefox sul computer non installa le app web.','Apri lo stesso indirizzo con <b>Chrome</b> o <b>Edge</b>: nella barra dell’indirizzo compare l’icona per installare. Oppure aggiungi la pagina ai preferiti.'],
+    'firefox':['Su Windows, Firefox dalla versione 143 (non quella scaricata dal Microsoft Store) può fissare il sito sulla barra delle applicazioni come app web: fai clic sull’icona che compare a destra nella barra dell’indirizzo (un riquadro con una freccia).','Su Mac e su Linux Firefox non installa le app web: apri lo stesso indirizzo con <b>Chrome</b> o <b>Edge</b>, dove nella barra dell’indirizzo compare l’icona per installare. Oppure aggiungi la pagina ai preferiti.'],
     'computer':['Nella barra dell’indirizzo cerca l’icona <b>Installa</b> (uno schermo con una freccia), a destra.','Se non la vedi, apri il menu del browser (i tre puntini) e cerca <b>Installa Giocogonia</b> oppure <b>App → Installa questo sito come app</b>.'] };
   function explain(){ var old=document.getElementById('inst-dlg'); if(old) old.remove();
     var dlg=document.createElement('div'); dlg.id='inst-dlg'; dlg.className='rdlg'; dlg.setAttribute('role','dialog'); dlg.setAttribute('aria-modal','true'); dlg.setAttribute('aria-label','Installa l’app');
@@ -12276,7 +12290,7 @@ var Percorso=(function(){
     h+='<section class="panel"><h2>Enigmi celebri</h2><p>I sette ponti di Königsberg, le tre porte, il sudoku con 17 indizi, il messaggio di Zodiac: rompicapi famosi <b>risolti e spiegati</b>, e problemi <b>ancora aperti</b> che forse qualcuno risolverà.</p><a class="btn" href="#enigmi">Scopri gli enigmi celebri</a></section>';
     h+='<section class="panel"><h2>Sfide per chi vuole di più</h2><p>Problemi aperti di costruzione: togli più indizi che puoi da un sudoku, un binario o un Futoshiki, lasciando una sola soluzione. L’app controlla a ogni mossa e tiene il tuo record. Per il sudoku 9×9 il minimo è 17: arrivarci è un’impresa.</p><a class="btn" href="#sfide">Prova le sfide</a></section>';
     h+='<section class="panel"><h2>Altri strumenti per creare</h2><p>Mandala, disegni da colorare, trova le differenze, cruciverba con le tue definizioni, rebus, giochi di squadra e <b>Crea un libretto</b> per stampare e regalare una raccolta di giochi: li trovi in <a href="#crea">Crea</a>.</p></section>'+
-      '<p class="note">Nessun gioco è una cura: può accompagnare, non sostituire, l’aiuto di un professionista. I tuoi lavori restano su questo dispositivo e non vengono inviati a nessuno. Il dizionario italiano viene dalle «Liste di parole italiane» di Francesco Napoletano (licenza MIT). Giocogonia versione 3.61.</p>';
+      '<p class="note">Nessun gioco è una cura: può accompagnare, non sostituire, l’aiuto di un professionista. I tuoi lavori restano su questo dispositivo e non vengono inviati a nessuno. Il dizionario italiano viene dalle «Liste di parole italiane» di Francesco Napoletano (licenza MIT). Giocogonia versione 3.64.</p>';
     app.innerHTML=h; }
 
   // un solo riquadro che spiega tutti i modi di portare fuori un gioco, sopra i pulsanti Condividi e Stampa
@@ -12856,41 +12870,61 @@ TOOLS.oca={ id:'oca', title:'Gioco dell’oca', defTitle:'Il mio percorso', ev:'
   ok:function(d){ if(!d || [10,20,30,50,100].indexOf(d.len)<0 || typeof d.special!=='object' || !d.special) return false; return Object.keys(d.special).length<=60 && Object.keys(d.special).every(function(k){ return +k>0 && +k<d.len && SPECIALS.indexOf(d.special[k])>0; })
     && (d.pos===undefined || (Array.isArray(d.pos) && d.pos.length<=4 && d.pos.every(function(p){ return g361num(p,0,d.len); }))); },
   play:{ intro:'Tira il dado e avanza: chi arriva per primo all’Arrivo vince. Attenzione alle caselle speciali.',
-    steps:['Scegli se giocare contro il computer o tra persone, e quante pedine.','Premi «Tira il dado»: la pedina avanza da sola.','Le caselle speciali: freccia avanti (2 caselle avanti), freccia indietro (2 indietro), pausa (fermo un giro), stella (fate quello che avete deciso).'],
-    prepare:function(d){ d.np=d.np||2; d.cpu=d.cpu!==false; d.pos=[]; d.skip=[]; for(var i=0;i<d.np;i++){ d.pos.push(0); d.skip.push(false); } d.turn=0; d.rolls=0; d.log=[]; d.arrived=[]; d.done=false; d.last=0; },
+    steps:['Scegli se giocare contro il computer o tra persone, e quante pedine.','Premi «Tira il dado»: la pedina avanza da sola. Ogni pedina ha il suo dado, dello stesso colore.','Le caselle speciali: freccia avanti (2 caselle avanti), freccia indietro (2 indietro), pausa (fermo un giro), stella (fate quello che avete deciso). Quando una pedina ci arriva, il gioco si ferma: leggi che cosa succede e premi «Ho visto, continua».'],
+    prepare:function(d){ d.np=d.np||2; d.cpu=d.cpu!==false; d.pos=[]; d.skip=[]; d.dice=[]; d.held=[]; for(var i=0;i<d.np;i++){ d.pos.push(0); d.skip.push(false); d.dice.push(0); d.held.push(false); } d.turn=0; d.rolls=0; d.log=[]; d.arrived=[]; d.done=false; d.last=0; d.evt=null; },
     name:function(d,i){ return d.cpu ? (i===0?'Tu':'Il computer'+(d.np>2?' '+i:'')) : 'Pedina '+(i+1); },
     side:function(ctx){ var d=ctx.d; return '<div class="panel"><h3>Chi gioca</h3>'+seg('oca-cpu',[['1','Contro il computer'],['0','Tra persone']],d.cpu?'1':'0')+seg('oca-np',[['2','2 pedine'],['3','3'],['4','4']],String(d.np))+'<p class="evidence" id="oca-setup"></p>'+
-      '<div class="row"><button class="btn primary" id="oca-roll">Tira il dado</button></div><div id="oca-die" aria-live="polite"></div><ol id="oca-log" class="evidence" style="padding-left:1.2em"></ol></div>'; },
-    die:function(v){ var P={1:[[.5,.5]],2:[[.25,.25],[.75,.75]],3:[[.25,.25],[.5,.5],[.75,.75]],4:[[.25,.25],[.75,.25],[.25,.75],[.75,.75]],5:[[.25,.25],[.75,.25],[.5,.5],[.25,.75],[.75,.75]],6:[[.25,.2],[.75,.2],[.25,.5],[.75,.5],[.25,.8],[.75,.8]]}[v]||[];
-      return '<svg viewBox="0 0 70 70" width="70" height="70" role="img" aria-label="Dado: '+v+'"><rect x="3" y="3" width="64" height="64" rx="12" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>'+P.map(function(p){ return '<circle cx="'+(6+p[0]*58)+'" cy="'+(6+p[1]*58)+'" r="6" fill="var(--ink)"/>'; }).join('')+'</svg>'; },
+      '<div id="oca-dice" class="oca-dice" aria-live="polite"></div><div id="oca-evt" aria-live="assertive"></div><div class="row"><button class="btn primary" id="oca-roll">Tira il dado</button></div><ol id="oca-log" class="evidence" style="padding-left:1.2em"></ol></div>'; },
+    die:function(v, col){ var P={1:[[.5,.5]],2:[[.25,.25],[.75,.75]],3:[[.25,.25],[.5,.5],[.75,.75]],4:[[.25,.25],[.75,.25],[.25,.75],[.75,.75]],5:[[.25,.25],[.75,.25],[.5,.5],[.25,.75],[.75,.75]],6:[[.25,.2],[.75,.2],[.25,.5],[.75,.5],[.25,.8],[.75,.8]]}[v]||[];
+      return '<svg viewBox="0 0 70 70" width="56" height="56" role="img" aria-label="Dado: '+v+'"><rect x="3" y="3" width="64" height="64" rx="12" fill="'+(col||'var(--card)')+'" stroke="var(--ink)" stroke-width="3"/>'+P.map(function(p){ return '<circle cx="'+(6+p[0]*58)+'" cy="'+(6+p[1]*58)+'" r="6.5" fill="'+(col?'#fff':'var(--ink)')+'" stroke="'+(col?'var(--ink)':'none')+'" stroke-width="1"/>'; }).join('')+'</svg>'; },
     // un turno della pedina di turno; restituisce le righe del diario
     step:function(d){ var me=TOOLS.oca.play, p=d.turn, out=[], nm=me.name(d,p);
-      if(d.skip[p]){ d.skip[p]=false; out.push(nm+(d.cpu&&p===0?' stai':' sta')+' fermo un giro.'); }
-      else { var v=1+Math.floor(makeRng(d.seed*7919+d.rolls*104729+1)()*6); d.rolls++; d.last=v; var to=d.pos[p]+v, line=nm+': '+v+' → casella '+Math.min(to,d.len);
-        if(to>d.len){ if(d.exact){ to=d.len-(to-d.len); line=nm+': '+v+', troppo: arriva in fondo e torna indietro fino alla casella '+to; } else to=d.len; }
-        var sp=d.special[to];
-        if(sp==='avanti'){ to=Math.min(d.len,to+2); line+=', freccia: avanti fino alla '+to; }
-        else if(sp==='indietro'){ to=Math.max(0,to-2); line+=', freccia: indietro fino alla '+to; }
-        else if(sp==='fermo'){ d.skip[p]=true; line+=', pausa: fermo il prossimo giro'; }
-        else if(sp==='stella') line+=', stella: fate quello che avete deciso (una domanda, un ricordo, un canto)';
-        d.pos[p]=to; if(to===d.len && d.arrived.indexOf(p)<0){ d.arrived.push(p); line+='. Arrivo!'; } out.push(/!$/.test(line)?line:line+'.'); }
+      if(!d.dice) d.dice=d.pos.map(function(){ return 0; }); if(!d.held) d.held=d.pos.map(function(){ return false; });
+      if(d.skip[p]){ d.skip[p]=false; d.held[p]=true; d.dice[p]=0; out.push(nm+(d.cpu&&p===0?' stai':' sta')+' fermo un giro.'); }
+      else { var v=1+Math.floor(rand2(d.seed*7919+1, d.rolls)*6); d.rolls++; d.last=v; d.dice[p]=v; d.held[p]=false; var from=d.pos[p], to=from+v, land, line=nm+': '+v+' → casella '+Math.min(to,d.len), back=false;
+        if(to>d.len){ if(d.exact){ to=d.len-(to-d.len); back=true; line=nm+': '+v+', troppo: arriva in fondo e torna indietro fino alla casella '+to; } else to=d.len; }
+        land=to; var sp=d.special[to], what='';
+        if(sp==='avanti'){ to=Math.min(d.len,to+2); line+=', freccia: avanti fino alla '+to; what='Freccia avanti: 2 caselle avanti, fino alla casella '+to+'.'; }
+        else if(sp==='indietro'){ to=Math.max(0,to-2); line+=', freccia: indietro fino alla '+to; what='Freccia indietro: 2 caselle indietro, fino alla casella '+to+'.'; }
+        else if(sp==='fermo'){ d.skip[p]=true; line+=', pausa: fermo il prossimo giro'; what='Pausa: '+(d.cpu&&p===0?'al prossimo giro stai fermo':'al prossimo giro sta ferm'+(d.cpu?'o':'a'))+' (salta un turno).'; }
+        else if(sp==='stella'){ line+=', stella: fate quello che avete deciso (una domanda, un ricordo, un canto)'; what='Stella: fate quello che avete deciso (una domanda, un ricordo, un canto).'; }
+        d.pos[p]=to; var arr=to===d.len && d.arrived.indexOf(p)<0;
+        if(arr){ d.arrived.push(p); line+='. Arrivo!'; }
+        out.push(/!$/.test(line)?line:line+'.');
+        // l'arrivo che chiude la partita lo annuncia già la finestra di vittoria
+        if((sp || arr || back) && !(arr && (d.cpu ? p===0 : true))) d.evt={ p:p, v:v, from:from, land:land, to:to, kind:sp||(arr?'arrivo':'rimbalzo'),
+          head:(d.cpu&&p===0?'Hai tirato ':nm+' ha tirato ')+v+' e '+(d.cpu&&p===0?'arrivi':'arriva')+' alla casella '+land+(back?' (era troppo: in fondo e poi indietro)':'')+'.',
+          what:what+(arr?(what?' ':'')+(d.cpu&&p===0?'Sei arrivato all’Arrivo!':'Arrivo!'):'') }; }
       if(d.cpu ? d.arrived.indexOf(0)>=0 : d.arrived.length>0) d.done=true;
       if(!d.done){ var k=0; do { d.turn=(d.turn+1)%d.np; k++; } while(d.arrived.indexOf(d.turn)>=0 && k<=d.np); }
       return out; },
-    roll:function(d){ var me=TOOLS.oca.play, out=[]; if(d.done) return;
-      out=out.concat(me.step(d)); var guard=0;
-      while(!d.done && guard++<20 && ((d.cpu && d.turn!==0) || d.skip[d.turn])) out=out.concat(me.step(d));
-      d.log=out.concat(d.log).slice(0,8); },
+    // gli altri turni (computer, pedine ferme) vanno avanti da soli, ma si fermano a ogni evento
+    more:function(d){ var me=TOOLS.oca.play, out=[], guard=0;
+      while(!d.done && !d.evt && guard++<20 && ((d.cpu && d.turn!==0) || d.skip[d.turn])) out=out.concat(me.step(d));
+      return out; },
+    roll:function(d){ var me=TOOLS.oca.play, out=[]; if(d.done || d.evt) return;
+      if(d.held) d.held=d.held.map(function(h,i){ return i===d.turn?false:h; });
+      out=out.concat(me.step(d)); out=out.concat(me.more(d));
+      d.log=out.reverse().concat(d.log).slice(0,10); },
+    ack:function(d){ var me=TOOLS.oca.play; if(!d.evt) return; d.evt=null; d.log=me.more(d).reverse().concat(d.log).slice(0,10); },
     board:function(d, pawns){ var s=TOOLS.percorso.svg(d); if(!pawns) return s; var L=TOOLS.percorso.layout(d.len+1), cs=Math.round(720/L.cols), add='';
       d.pos.forEach(function(q,i){ var p=L.pos[q]; if(!p) return; var x=p[1]*cs+cs*(0.28+0.44*(i%2)), y=p[0]*cs+cs*(0.28+0.44*Math.floor(i/2));
         add+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(cs*0.16).toFixed(1)+'" fill="'+OCA_COL[i]+'" stroke="#fff" stroke-width="3"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(cs*0.16).toFixed(1)+'" fill="none" stroke="var(--ink)" stroke-width="1.5"/>'; });
+      var e=d.evt; if(e){ var c=function(q){ var pp=L.pos[q]; return pp?[(pp[1]+0.5)*cs,(pp[0]+0.5)*cs]:null; }, a=c(e.land), b=c(e.to), col=OCA_COL[e.p];
+        if(a) add='<circle cx="'+a[0].toFixed(1)+'" cy="'+a[1].toFixed(1)+'" r="'+(cs*0.47).toFixed(1)+'" fill="none" stroke="#f4a300" stroke-width="7"/>'+add;
+        if(a && b && e.land!==e.to) add='<defs><marker id="oca-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="'+col+'"/></marker></defs>'+
+          '<path d="M'+a[0].toFixed(1)+' '+(a[1]-cs*0.3).toFixed(1)+' Q'+((a[0]+b[0])/2).toFixed(1)+' '+(Math.min(a[1],b[1])-cs*0.85).toFixed(1)+' '+b[0].toFixed(1)+' '+(b[1]-cs*0.3).toFixed(1)+'" fill="none" stroke="'+col+'" stroke-width="6" stroke-dasharray="10 6" stroke-linecap="round" marker-end="url(#oca-ah)"/>'+
+          '<circle cx="'+b[0].toFixed(1)+'" cy="'+b[1].toFixed(1)+'" r="'+(cs*0.47).toFixed(1)+'" fill="none" stroke="'+col+'" stroke-width="5"/>'+add; }
       return s.replace(/<\/svg>$/, add+'</svg>'); },
     render:function(ctx){ var d=ctx.d, me=TOOLS.oca.play; ctx.work.innerHTML='<div class="board paper">'+me.board(d,true)+'</div><p class="keyline">'+d.pos.map(function(q,i){ return '<span style="color:'+OCA_COL[i]+'">●</span> '+esc(me.name(d,i))+': casella '+q; }).join(' · ')+(d.exact?' · Serve il numero esatto per arrivare.':'')+'</p>';
       var started=d.rolls>0, su=$('oca-setup'); if(su) su.textContent=started?'La partita è cominciata: per cambiare, usa «Torna all’inizio della partita».':'Puoi cambiare prima del primo tiro.';
       document.querySelectorAll('#oca-cpu button, #oca-np button').forEach(function(b){ b.disabled=started; });
-      var die=$('oca-die'); if(die) die.innerHTML=d.last?me.die(d.last):'';
+      var dc=$('oca-dice'); if(dc) dc.innerHTML=d.pos.map(function(q,i){ var v=(d.dice||[])[i]||0, held=(d.held||[])[i], turn=!d.done && !d.evt && i===d.turn;
+        return '<div class="oca-die'+(turn?' turn':'')+'" style="border-color:'+OCA_COL[i]+'"><span class="nm" style="color:'+OCA_COL[i]+'">● '+esc(me.name(d,i))+'</span>'+
+          (v?me.die(v,OCA_COL[i]):'<span class="nodie">'+(held?'fermo un giro':'—')+'</span>')+(d.skip[i]?'<span class="nodie">al prossimo giro: fermo</span>':'')+'</div>'; }).join('');
+      var ev=$('oca-evt'); if(ev){ var e=d.evt; ev.innerHTML=e?'<div class="oca-evt" style="border-color:'+OCA_COL[e.p]+'"><p><b>'+esc(e.head)+'</b></p>'+(e.what?'<p class="what">'+esc(e.what)+'</p>':'')+'<button class="btn primary" id="oca-ok">Ho visto, continua</button></div>':''; var ok=$('oca-ok'); if(ok) ok.onclick=function(){ ctx.change(function(){ me.ack(d); }); }; }
       var lg=$('oca-log'); if(lg) lg.innerHTML=d.log.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('');
-      var rb=$('oca-roll'); if(rb){ rb.disabled=d.done; rb.textContent=d.done?'Partita finita':(!d.cpu?'Tira il dado ('+me.name(d,d.turn)+')':'Tira il dado'); } },
+      var rb=$('oca-roll'); if(rb){ rb.disabled=d.done || !!d.evt; rb.textContent=d.done?'Partita finita':d.evt?'Prima leggi l’evento':d.skip[d.turn]?((d.cpu?'Stai':me.name(d,d.turn)+' sta')+' fermo un giro: continua'):(!d.cpu?'Tira il dado ('+me.name(d,d.turn)+')':'Tira il dado'); } },
     bind:function(ctx){ var d=ctx.d, me=TOOLS.oca.play;
       onSeg('oca-cpu', function(v){ if(d.rolls) return; ctx.change(function(){ d.cpu=v==='1'; me.prepare(d); }); });
       onSeg('oca-np', function(v){ if(d.rolls) return; ctx.change(function(){ d.np=+v; me.prepare(d); }); });
@@ -13231,5 +13265,3 @@ route(); try{ Dispositivo.after(); }catch(e){}
 
 </body>
 </html>
-
-</body></html>

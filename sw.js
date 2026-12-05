@@ -1,4 +1,4 @@
-// Giocogonia 3.61 – funzionamento senza connessione.
+// Giocogonia 3.64 – funzionamento senza connessione.
 // - La pagina dell'app si chiede sempre prima alla rete (dopo un aggiornamento si vede subito la versione nuova);
 //   la copia salvata si usa solo senza connessione.
 // - Il dizionario si salva già all'installazione, in una cache separata, così i giochi di parole funzionano offline.
@@ -13,7 +13,9 @@
 // 3.59: correzioni di testi (giochi di squadra, Polibio) e avviso per le schede vuote negli Indizi divisi; nuova cache.
 // 3.60: anagrammi, ruota di lettere e binario si giocano in Gioca; nuova cache.
 // 3.61: in Gioca tutti i giochi tranne quelli di squadra (quadrati magici, gioco dell’oca, differenze, cruciverba, indovinelli, rebus; disegno libero); nuova cache.
-const CACHE = 'giocogonia-v81';
+// 3.62: istruzioni per installare l'app con Firefox aggiornate (su Windows, dalla versione 143, Firefox installa le app web); nuova cache.
+// 3.63: dadi davvero casuali (percorso dei numeri, gioco dell’oca, avventura a dadi); nel gioco dell’oca un dado per pedina ed eventi da confermare; nuova cache.
+const CACHE = 'giocogonia-v84';
 const DIZ = 'giocogonia-diz-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 const DIZ_FILES = ['./dizionario/comuni.txt', './dizionario/rare.txt'];
